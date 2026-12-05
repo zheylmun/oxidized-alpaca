@@ -1,5 +1,5 @@
 use crate::restful::MarketDataClient;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use reqwest::Method;
 use serde::Deserialize;
 
@@ -15,7 +15,7 @@ pub struct FixedIncomePrice {
     pub price: f64,
     /// The price timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// Yield to maturity.
     #[serde(rename = "ytm", default)]
     pub yield_to_maturity: Option<f64>,
@@ -104,9 +104,7 @@ mod tests {
         assert_eq!(price.price, 99.6459);
         assert_eq!(
             price.timestamp,
-            DateTime::parse_from_rfc3339("2025-02-14T20:58:00.648Z")
-                .unwrap()
-                .with_timezone(&Utc)
+            "2025-02-14T20:58:00.648Z".parse::<Timestamp>().unwrap()
         );
         assert_eq!(price.yield_to_maturity, Some(4.249));
         assert_eq!(price.yield_to_worst, Some(4.249));

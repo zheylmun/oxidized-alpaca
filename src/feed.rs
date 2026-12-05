@@ -3,18 +3,11 @@ use serde::{Deserialize, Serialize};
 use crate::AccountType;
 
 const STREAMING_IEX_URL: &str = "wss://stream.data.alpaca.markets/v2/iex";
-const STREAMING_IEX_SANDBOX_URL: &str = "wss://stream.data.sandbox.alpaca.markets/v2/iex";
 const STREAMING_SIP_URL: &str = "wss://stream.data.alpaca.markets/v2/sip";
-const STREAMING_SIP_SANDBOX_URL: &str = "wss://stream.data.sandbox.alpaca.markets/v2/sip";
 const STREAMING_DELAYED_SIP_URL: &str = "wss://stream.data.alpaca.markets/v2/delayed_sip";
-const STREAMING_DELAYED_SIP_SANDBOX_URL: &str =
-    "wss://stream.data.sandbox.alpaca.markets/v2/delayed_sip";
 const STREAMING_TEST_URL: &str = "wss://stream.data.alpaca.markets/v2/test";
 const STREAMING_BOATS_URL: &str = "wss://stream.data.alpaca.markets/v1beta1/boats";
-const STREAMING_BOATS_SANDBOX_URL: &str = "wss://stream.data.sandbox.alpaca.markets/v1beta1/boats";
 const STREAMING_OVERNIGHT_URL: &str = "wss://stream.data.alpaca.markets/v1beta1/overnight";
-const STREAMING_OVERNIGHT_SANDBOX_URL: &str =
-    "wss://stream.data.sandbox.alpaca.markets/v1beta1/overnight";
 
 const CRYPTO_US_URL: &str = "wss://stream.data.alpaca.markets/v1beta3/crypto/us";
 const CRYPTO_US_KRAKEN_URL: &str = "wss://stream.data.alpaca.markets/v1beta3/crypto/us-1";
@@ -23,10 +16,7 @@ const CRYPTO_US2_URL: &str = "wss://stream.data.alpaca.markets/v1beta3/crypto/us
 const CRYPTO_BS1_URL: &str = "wss://stream.data.alpaca.markets/v1beta3/crypto/bs-1";
 
 const OPTION_INDICATIVE_LIVE_URL: &str = "wss://stream.data.alpaca.markets/v1beta1/indicative";
-const OPTION_INDICATIVE_SANDBOX_URL: &str =
-    "wss://stream.data.sandbox.alpaca.markets/v1beta1/indicative";
 const OPTION_OPRA_LIVE_URL: &str = "wss://stream.data.alpaca.markets/v1beta1/opra";
-const OPTION_OPRA_SANDBOX_URL: &str = "wss://stream.data.sandbox.alpaca.markets/v1beta1/opra";
 
 /// Stock market data feed selector for REST market-data endpoints.
 ///
@@ -52,6 +42,13 @@ pub enum RestFeed {
 
 /// Stock streaming feed selector. Each variant maps to a distinct
 /// WebSocket endpoint Alpaca exposes.
+///
+/// Paper and live accounts stream market data from the same production
+/// host; only trading endpoints differ between them. The
+/// `stream.data.sandbox` host belongs to Alpaca's Broker API and rejects
+/// paper-trading keys. Every variant therefore routes to production
+/// regardless of [`AccountType`]; the account type still selects which
+/// credential pair is used to authenticate.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
 #[non_exhaustive]
@@ -72,16 +69,12 @@ pub enum StreamingFeed {
 }
 
 impl StreamingFeed {
-    /// Return the WebSocket URL for this feed under the given account type.
+    /// Return the WebSocket URL for this feed.
+    ///
+    /// `account_type` is accepted for interface symmetry with the other
+    /// feeds but does not change the URL; see the type-level docs.
     #[must_use]
-    pub fn url(self, account_type: AccountType) -> &'static str {
-        match account_type {
-            AccountType::Live => self.live_url(),
-            AccountType::Paper => self.sandbox_url(),
-        }
-    }
-
-    const fn live_url(self) -> &'static str {
+    pub fn url(self, _account_type: AccountType) -> &'static str {
         match self {
             Self::IEX => STREAMING_IEX_URL,
             Self::SIP => STREAMING_SIP_URL,
@@ -89,17 +82,6 @@ impl StreamingFeed {
             Self::Test => STREAMING_TEST_URL,
             Self::Boats => STREAMING_BOATS_URL,
             Self::Overnight => STREAMING_OVERNIGHT_URL,
-        }
-    }
-
-    const fn sandbox_url(self) -> &'static str {
-        match self {
-            Self::IEX => STREAMING_IEX_SANDBOX_URL,
-            Self::SIP => STREAMING_SIP_SANDBOX_URL,
-            Self::DelayedSip => STREAMING_DELAYED_SIP_SANDBOX_URL,
-            Self::Test => STREAMING_TEST_URL,
-            Self::Boats => STREAMING_BOATS_SANDBOX_URL,
-            Self::Overnight => STREAMING_OVERNIGHT_SANDBOX_URL,
         }
     }
 }
@@ -152,6 +134,10 @@ impl CryptoFeed {
 
 /// Options streaming feed selector. Each variant maps to a distinct
 /// WebSocket endpoint Alpaca exposes.
+///
+/// Like [`StreamingFeed`], every variant routes to the production host
+/// regardless of [`AccountType`], because paper-trading keys stream market
+/// data from production.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "lowercase")]
 #[non_exhaustive]
@@ -164,14 +150,15 @@ pub enum OptionFeed {
 }
 
 impl OptionFeed {
-    /// Return the WebSocket URL for this feed under the given account type.
+    /// Return the WebSocket URL for this feed.
+    ///
+    /// `account_type` is accepted for interface symmetry with the other
+    /// feeds but does not change the URL; see the type-level docs.
     #[must_use]
-    pub fn url(self, account_type: AccountType) -> &'static str {
-        match (self, account_type) {
-            (Self::Indicative, AccountType::Live) => OPTION_INDICATIVE_LIVE_URL,
-            (Self::Indicative, AccountType::Paper) => OPTION_INDICATIVE_SANDBOX_URL,
-            (Self::Opra, AccountType::Live) => OPTION_OPRA_LIVE_URL,
-            (Self::Opra, AccountType::Paper) => OPTION_OPRA_SANDBOX_URL,
+    pub fn url(self, _account_type: AccountType) -> &'static str {
+        match self {
+            Self::Indicative => OPTION_INDICATIVE_LIVE_URL,
+            Self::Opra => OPTION_OPRA_LIVE_URL,
         }
     }
 }
@@ -181,17 +168,33 @@ mod tests {
     use super::*;
 
     #[test]
-    fn streaming_urls_split_live_and_sandbox() {
-        assert_eq!(
-            StreamingFeed::IEX.url(AccountType::Live),
-            "wss://stream.data.alpaca.markets/v2/iex"
-        );
-        assert_eq!(
-            StreamingFeed::IEX.url(AccountType::Paper),
-            "wss://stream.data.sandbox.alpaca.markets/v2/iex"
-        );
+    fn stock_streams_use_production_host_for_every_account() {
+        // Paper keys authenticate against the production data host; the
+        // sandbox host belongs to the Broker API and rejects them.
+        for feed in [
+            StreamingFeed::IEX,
+            StreamingFeed::SIP,
+            StreamingFeed::DelayedSip,
+            StreamingFeed::Test,
+            StreamingFeed::Boats,
+            StreamingFeed::Overnight,
+        ] {
+            let live = feed.url(AccountType::Live);
+            assert_eq!(
+                feed.url(AccountType::Paper),
+                live,
+                "{feed:?} must yield the same URL for live and paper accounts",
+            );
+            assert!(
+                live.starts_with("wss://stream.data.alpaca.markets/"),
+                "{live} should target the production host",
+            );
+            assert!(
+                !live.contains("sandbox"),
+                "{live} must not use the sandbox host"
+            );
+        }
     }
-
     #[test]
     fn delayed_sip_routes_to_its_own_endpoint() {
         assert_eq!(
@@ -251,45 +254,31 @@ mod tests {
     }
 
     #[test]
-    fn option_url_matrix_pins_all_four_endpoints() {
+    fn option_urls_pin_both_endpoints() {
         assert_eq!(
             OptionFeed::Indicative.url(AccountType::Live),
             "wss://stream.data.alpaca.markets/v1beta1/indicative",
         );
         assert_eq!(
-            OptionFeed::Indicative.url(AccountType::Paper),
-            "wss://stream.data.sandbox.alpaca.markets/v1beta1/indicative",
-        );
-        assert_eq!(
             OptionFeed::Opra.url(AccountType::Live),
             "wss://stream.data.alpaca.markets/v1beta1/opra",
         );
-        assert_eq!(
-            OptionFeed::Opra.url(AccountType::Paper),
-            "wss://stream.data.sandbox.alpaca.markets/v1beta1/opra",
-        );
     }
-
     #[test]
-    fn option_urls_split_live_and_sandbox_hosts() {
+    fn option_streams_use_production_host_for_every_account() {
         for feed in [OptionFeed::Indicative, OptionFeed::Opra] {
             let live = feed.url(AccountType::Live);
-            let paper = feed.url(AccountType::Paper);
-            assert_ne!(
-                live, paper,
-                "{feed:?} should route paper accounts to the sandbox host"
+            assert_eq!(
+                feed.url(AccountType::Paper),
+                live,
+                "{feed:?} must yield the same URL for live and paper accounts",
             );
             assert!(
-                live.starts_with("wss://stream.data.alpaca.markets/"),
-                "{live} should target the production host",
-            );
-            assert!(
-                paper.starts_with("wss://stream.data.sandbox.alpaca.markets/"),
-                "{paper} should target the sandbox host",
+                !live.contains("sandbox"),
+                "{live} must not use the sandbox host"
             );
         }
     }
-
     #[test]
     fn option_indicative_and_opra_route_to_distinct_paths() {
         for account in [AccountType::Live, AccountType::Paper] {

@@ -1,5 +1,5 @@
-use crate::restful::{TradingClient, unix_seconds_vec_as_datetimes};
-use chrono::{DateTime, Utc};
+use crate::restful::{TradingClient, unix_seconds_vec_as_timestamps};
+use jiff::Timestamp;
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
 
@@ -12,8 +12,8 @@ use serde::{Deserialize, Serialize};
 #[non_exhaustive]
 pub struct PortfolioHistory {
     /// UTC timestamps for each data point.
-    #[serde(deserialize_with = "unix_seconds_vec_as_datetimes")]
-    pub timestamp: Vec<DateTime<Utc>>,
+    #[serde(deserialize_with = "unix_seconds_vec_as_timestamps")]
+    pub timestamp: Vec<Timestamp>,
     /// Equity values at each timestamp.
     pub equity: Vec<f64>,
     /// Profit/loss values at each timestamp.
@@ -25,7 +25,7 @@ pub struct PortfolioHistory {
     /// Trading date for which `base_value` is the closing equity, when the
     /// baseline is a prior close rather than the first returned data point.
     #[serde(default)]
-    pub base_value_asof: Option<chrono::NaiveDate>,
+    pub base_value_asof: Option<jiff::civil::Date>,
     /// Accumulated cashflow (dollar amounts) per activity type as of the end
     /// of each time window.
     #[serde(default)]
@@ -116,9 +116,9 @@ pub struct PortfolioHistoryRequest<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     intraday_reporting: Option<IntradayReporting>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    start: Option<DateTime<Utc>>,
+    start: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    end: Option<DateTime<Utc>>,
+    end: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pnl_reset: Option<PnlReset>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -145,13 +145,13 @@ impl PortfolioHistoryRequest<'_> {
     }
 
     /// Filter samples to those at or after this timestamp.
-    pub fn start(mut self, start: DateTime<Utc>) -> Self {
+    pub fn start(mut self, start: Timestamp) -> Self {
         self.start = Some(start);
         self
     }
 
     /// Filter samples to those at or before this timestamp.
-    pub fn end(mut self, end: DateTime<Utc>) -> Self {
+    pub fn end(mut self, end: Timestamp) -> Self {
         self.end = Some(end);
         self
     }
@@ -246,12 +246,12 @@ mod tests {
         assert_eq!(history.timestamp.len(), 2);
         assert_eq!(
             history.timestamp[0],
-            DateTime::<Utc>::from_timestamp(1718294400, 0).unwrap(),
+            Timestamp::from_second(1718294400).unwrap(),
         );
         assert_eq!(history.timeframe, HistoryTimeFrame::OneMinute);
         assert_eq!(
             history.base_value_asof,
-            Some(chrono::NaiveDate::from_ymd_opt(2023, 10, 20).unwrap())
+            Some(jiff::civil::date(2023, 10, 20))
         );
         assert_eq!(history.cashflow.as_ref().unwrap()["DIV"], vec![1.25, 2.5]);
     }

@@ -1,7 +1,7 @@
 //! Order domain types shared between the REST trading API and the
 //! streaming trade-updates feed.
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Deserializer, Serialize};
 
@@ -68,6 +68,8 @@ pub enum TimeInForce {
     Ioc,
     /// Fill or Kill.
     Fok,
+    /// Good till date. Event contracts only.
+    Gtd,
 }
 
 /// Order class for advanced order types.
@@ -129,6 +131,9 @@ pub enum OrderStatus {
     PendingReplace,
     /// New order is pending acceptance.
     PendingNew,
+    /// Order is waiting for review; once approved it can move to accepted,
+    /// new, or a fill state. Rare.
+    PendingReview,
     /// Order has been accepted.
     Accepted,
     /// Order has been accepted for bidding.
@@ -154,27 +159,27 @@ pub struct Order {
     /// Client-specified order ID.
     pub client_order_id: ClientOrderId,
     /// Timestamp when the order was created.
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     /// Timestamp when the order was last updated.
-    pub updated_at: Option<DateTime<Utc>>,
+    pub updated_at: Option<Timestamp>,
     /// Timestamp when the order was submitted.
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     /// Timestamp when the order was filled.
-    pub filled_at: Option<DateTime<Utc>>,
+    pub filled_at: Option<Timestamp>,
     /// Timestamp when the order expired.
-    pub expired_at: Option<DateTime<Utc>>,
+    pub expired_at: Option<Timestamp>,
     /// Timestamp when the order was canceled.
-    pub canceled_at: Option<DateTime<Utc>>,
+    pub canceled_at: Option<Timestamp>,
     /// Timestamp when cancellation of this order was requested.
     /// Populated on streaming trade-updates events; absent on REST responses.
     #[serde(default)]
-    pub cancel_requested_at: Option<DateTime<Utc>>,
+    pub cancel_requested_at: Option<Timestamp>,
     /// Timestamp when the order failed (e.g. rejection by the venue).
     #[serde(default)]
-    pub failed_at: Option<DateTime<Utc>>,
+    pub failed_at: Option<Timestamp>,
     /// Timestamp when the order was replaced by a successor order.
     #[serde(default)]
-    pub replaced_at: Option<DateTime<Utc>>,
+    pub replaced_at: Option<Timestamp>,
     /// ID of the order that replaced this one, if any.
     #[serde(default)]
     pub replaced_by: Option<OrderId>,
@@ -271,4 +276,22 @@ pub struct Order {
     /// Legs of a multi-leg order. Empty for single-leg orders.
     #[serde(default, deserialize_with = "null_def_vec")]
     pub legs: Vec<Order>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn order_status_decodes_pending_review() {
+        let parsed: OrderStatus = serde_json::from_str("\"pending_review\"").unwrap();
+        assert_eq!(parsed, OrderStatus::PendingReview);
+    }
+
+    #[test]
+    fn time_in_force_round_trips_gtd() {
+        let parsed: TimeInForce = serde_json::from_str("\"gtd\"").unwrap();
+        assert_eq!(parsed, TimeInForce::Gtd);
+        assert_eq!(serde_json::to_string(&parsed).unwrap(), "\"gtd\"");
+    }
 }

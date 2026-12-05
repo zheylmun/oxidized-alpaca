@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
@@ -91,7 +91,7 @@ pub struct TradeUpdateLeg {
     pub price: Option<Decimal>,
     /// Timestamp of this leg's execution.
     #[serde(default)]
-    pub timestamp: Option<DateTime<Utc>>,
+    pub timestamp: Option<Timestamp>,
 }
 
 /// Event types delivered on the `trade_updates` stream.
@@ -145,7 +145,7 @@ pub struct TradeUpdate {
     #[serde(default)]
     pub execution_id: Option<ExecutionId>,
     /// When the event occurred.
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// Fill price per share (present on fill / partial_fill).
     #[serde(
         default,
@@ -169,7 +169,7 @@ pub struct TradeUpdate {
     pub position_qty: Option<Decimal>,
     /// Server timestamp for multi-leg events.
     #[serde(default)]
-    pub at: Option<DateTime<Utc>>,
+    pub at: Option<Timestamp>,
     /// Unique event identifier for multi-leg events.
     #[serde(default)]
     pub event_id: Option<String>,

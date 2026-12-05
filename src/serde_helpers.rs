@@ -1,7 +1,7 @@
 //! Shared serde helpers used by both REST and streaming types.
 
 #[cfg(feature = "restful")]
-use chrono::{DateTime, TimeZone, Utc};
+use jiff::Timestamp;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Deserializer};
 
@@ -24,6 +24,23 @@ where
     match opt {
         Some(s) => s.parse().map(Some).map_err(serde::de::Error::custom),
         None => Ok(None),
+    }
+}
+
+/// Deserialize an optional value that Alpaca encodes as an empty string when
+/// absent (e.g. `"exchange": ""`), treating `null` and `""` as `None`.
+#[cfg(feature = "restful")]
+pub(crate) fn empty_string_as_none<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: serde::de::DeserializeOwned,
+{
+    match Option::<String>::deserialize(deserializer)? {
+        None => Ok(None),
+        Some(raw) if raw.is_empty() => Ok(None),
+        Some(raw) => {
+            T::deserialize(serde::de::value::StringDeserializer::<D::Error>::new(raw)).map(Some)
+        }
     }
 }
 
@@ -131,18 +148,17 @@ mod tests {
 }
 
 #[cfg(feature = "restful")]
-pub(crate) fn unix_seconds_vec_as_datetimes<'de, D>(
+pub(crate) fn unix_seconds_vec_as_timestamps<'de, D>(
     deserializer: D,
-) -> Result<Vec<DateTime<Utc>>, D::Error>
+) -> Result<Vec<Timestamp>, D::Error>
 where
     D: Deserializer<'de>,
 {
     let raw = Vec::<i64>::deserialize(deserializer)?;
     raw.into_iter()
         .map(|secs| {
-            Utc.timestamp_opt(secs, 0)
-                .single()
-                .ok_or_else(|| serde::de::Error::custom(format!("invalid unix timestamp: {secs}")))
+            Timestamp::from_second(secs)
+                .map_err(|_| serde::de::Error::custom(format!("invalid unix timestamp: {secs}")))
         })
         .collect()
 }

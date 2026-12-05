@@ -1,5 +1,5 @@
 use crate::restful::{MarketDataClient, market_data::TimeFrame};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
 
@@ -20,9 +20,9 @@ pub struct OptionBarsRequest<'a> {
     symbols: String,
     timeframe: TimeFrame,
     #[serde(skip_serializing_if = "Option::is_none")]
-    start: Option<DateTime<Utc>>,
+    start: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    end: Option<DateTime<Utc>>,
+    end: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
     limit: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -31,12 +31,12 @@ pub struct OptionBarsRequest<'a> {
 
 impl OptionBarsRequest<'_> {
     /// Set the start time filter.
-    pub fn start(mut self, start: DateTime<Utc>) -> Self {
+    pub fn start(mut self, start: Timestamp) -> Self {
         self.start = Some(start);
         self
     }
     /// Set the end time filter.
-    pub fn end(mut self, end: DateTime<Utc>) -> Self {
+    pub fn end(mut self, end: Timestamp) -> Self {
         self.end = Some(end);
         self
     }

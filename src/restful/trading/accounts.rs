@@ -1,6 +1,6 @@
 use crate::AccountId;
 use crate::restful::{TradingClient, string_as_decimal, string_as_optional_decimal};
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::{Timestamp, civil::Date};
 use reqwest::Method;
 use rust_decimal::Decimal;
 use serde::Deserialize;
@@ -25,6 +25,20 @@ pub enum AccountStatus {
     Active,
     /// The account application has been rejected.
     Rejected,
+    /// Account status `INACTIVE`.
+    Inactive,
+    /// Account status `PAPER_ONLY`.
+    PaperOnly,
+    /// Account status `APPROVED`.
+    Approved,
+    /// Account status `ACCOUNT_CLOSED`.
+    AccountClosed,
+    /// Account status `ACCOUNT_CLOSED_PENDING`.
+    AccountClosedPending,
+    /// Account status `ACTION_REQUIRED`.
+    ActionRequired,
+    /// Account status `LIMITED`.
+    Limited,
 }
 
 /// Account base currency.
@@ -78,7 +92,7 @@ pub struct AccountDetails {
     /// If true, account activity by user is prohibited.
     pub account_blocked: bool,
     /// Timestamp this account was created at
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     /// Flag to denote whether or not the account is permitted to short
     pub shorting_enabled: bool,
     /// Real-time MtM value of all long positions held in the account
@@ -119,7 +133,7 @@ pub struct AccountDetails {
     #[serde(default)]
     pub daytrade_count: Option<u32>,
     /// The date of the snapshot for last_* fields
-    pub balance_asof: NaiveDate,
+    pub balance_asof: Date,
     /// Account maintenance margin requirement on the previous trading day
     #[serde(deserialize_with = "string_as_decimal")]
     pub last_maintenance_margin: Decimal,
@@ -282,5 +296,31 @@ mod tests {
         assert_eq!(account.pattern_day_trader, None);
         assert_eq!(account.daytrade_count, None);
         assert_eq!(account.daytrading_buying_power, None);
+    }
+
+    #[test]
+    fn account_status_decodes_every_documented_value() {
+        for (wire, expected) in [
+            ("INACTIVE", AccountStatus::Inactive),
+            ("PAPER_ONLY", AccountStatus::PaperOnly),
+            ("ONBOARDING", AccountStatus::Onboarding),
+            ("SUBMISSION_FAILED", AccountStatus::SubmissionFailed),
+            ("SUBMITTED", AccountStatus::Submitted),
+            ("ACCOUNT_UPDATED", AccountStatus::Updated),
+            ("APPROVAL_PENDING", AccountStatus::ApprovalPending),
+            ("ACTIVE", AccountStatus::Active),
+            ("REJECTED", AccountStatus::Rejected),
+            ("ACCOUNT_CLOSED", AccountStatus::AccountClosed),
+            ("APPROVED", AccountStatus::Approved),
+            (
+                "ACCOUNT_CLOSED_PENDING",
+                AccountStatus::AccountClosedPending,
+            ),
+            ("ACTION_REQUIRED", AccountStatus::ActionRequired),
+            ("LIMITED", AccountStatus::Limited),
+        ] {
+            let parsed: AccountStatus = serde_json::from_str(&format!("\"{wire}\"")).unwrap();
+            assert_eq!(parsed, expected, "{wire}");
+        }
     }
 }

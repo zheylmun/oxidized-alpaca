@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::streaming::wire::StreamError;
@@ -64,7 +64,7 @@ pub struct OptionTradeEvent {
     pub symbol: String,
     /// Trade timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// Trade price.
     #[serde(rename = "p")]
     pub price: f64,
@@ -88,7 +88,7 @@ pub struct OptionQuoteEvent {
     pub symbol: String,
     /// Quote timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// Bid exchange code.
     #[serde(rename = "bx")]
     pub bid_exchange: Option<String>,

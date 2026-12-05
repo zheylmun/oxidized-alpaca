@@ -55,7 +55,10 @@ impl StreamingStockClient {
     }
 
     /// Connect to the chosen [`StreamingFeed`] using explicitly supplied
-    /// credentials. `account_type` still selects the paper/live URL.
+    /// credentials.
+    ///
+    /// Paper and live accounts stream from the same production host; see
+    /// [`StreamingFeed`].
     pub async fn new_with_credentials(
         account_type: AccountType,
         feed: StreamingFeed,

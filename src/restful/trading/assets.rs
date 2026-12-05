@@ -5,7 +5,10 @@ use serde::{Deserialize, Serialize};
 
 pub use crate::asset::AssetClass;
 
-/// `Exchange` represents the exchange where the asset is traded
+/// `Exchange` represents the exchange where the asset is traded.
+///
+/// Alpaca sends an empty string when no exchange applies, for example for
+/// options contracts; fields typed `Option<Exchange>` decode that as `None`.
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 #[non_exhaustive]
@@ -28,6 +31,17 @@ pub enum Exchange {
     Otc,
     /// Cryptocurrency exchange.
     Crypto,
+    /// Texas Stock Exchange.
+    Txse,
+    /// Crypto exchange `ERSX`.
+    Ersx,
+    /// Crypto exchange `CRXL`.
+    Crxl,
+    /// Artificial exchange for index symbols such as SPX.
+    Index,
+    /// Kalshi, the venue for event contracts.
+    #[serde(rename = "kalshi")]
+    Kalshi,
 }
 
 /// `Status` represents whether an asset is active or inactive.
@@ -125,8 +139,10 @@ pub struct Asset {
     pub id: AssetId,
     /// Asset class.
     pub class: AssetClass,
-    /// Exchange the asset is traded on.
-    pub exchange: Exchange,
+    /// Exchange the asset is traded on, or `None` when Alpaca reports no
+    /// exchange.
+    #[serde(deserialize_with = "crate::serde_helpers::empty_string_as_none")]
+    pub exchange: Option<Exchange>,
     /// Ticker symbol.
     pub symbol: String,
     /// Asset name.
@@ -336,5 +352,49 @@ mod tests {
                 AssetAttribute::Other("future_flag".to_string()),
             ]
         );
+    }
+
+    #[test]
+    fn exchange_decodes_every_documented_value() {
+        for (wire, expected) in [
+            ("AMEX", Exchange::Amex),
+            ("ARCA", Exchange::Arca),
+            ("ASCX", Exchange::Ascx),
+            ("BATS", Exchange::Bats),
+            ("NYSE", Exchange::Nyse),
+            ("NASDAQ", Exchange::Nasdaq),
+            ("NYSEARCA", Exchange::Nysearca),
+            ("OTC", Exchange::Otc),
+            ("CRYPTO", Exchange::Crypto),
+            ("TXSE", Exchange::Txse),
+            ("ERSX", Exchange::Ersx),
+            ("CRXL", Exchange::Crxl),
+            ("INDEX", Exchange::Index),
+            ("kalshi", Exchange::Kalshi),
+        ] {
+            let json = format!("\"{wire}\"");
+            let parsed: Exchange = serde_json::from_str(&json).unwrap();
+            assert_eq!(parsed, expected, "{wire}");
+            assert_eq!(serde_json::to_string(&parsed).unwrap(), json);
+        }
+    }
+
+    #[test]
+    fn asset_with_empty_exchange_has_no_exchange() {
+        let sample = r#"{
+            "id": "id-1",
+            "class": "us_option",
+            "exchange": "",
+            "symbol": "AAPL250117C00150000",
+            "name": "AAPL Jan 17 2025 150 Call",
+            "status": "active",
+            "tradable": true,
+            "marginable": true,
+            "shortable": false,
+            "easy_to_borrow": false,
+            "fractionable": false
+        }"#;
+        let asset: Asset = serde_json::from_str(sample).unwrap();
+        assert_eq!(asset.exchange, None);
     }
 }

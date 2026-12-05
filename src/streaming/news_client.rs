@@ -11,7 +11,6 @@ use crate::{
 };
 
 const NEWS_LIVE_URL: &str = "wss://stream.data.alpaca.markets/v1beta1/news";
-const NEWS_SANDBOX_URL: &str = "wss://stream.data.sandbox.alpaca.markets/v1beta1/news";
 
 /// Marker type wiring [`NewsStreamMessage`] / [`NewsSubscriptionList`] into the
 /// shared [`StreamingClient`].
@@ -58,15 +57,36 @@ impl StreamingNewsClient {
     }
 
     /// Connect to Alpaca's news streaming feed using explicitly supplied
-    /// credentials. `account_type` still selects the paper/live URL.
+    /// credentials.
+    ///
+    /// Paper and live accounts both stream news from the production host;
+    /// `account_type` does not change the URL.
     pub async fn new_with_credentials(
         account_type: AccountType,
         api_key: ApiKey,
     ) -> Result<Self, Error> {
-        let url = match account_type {
-            AccountType::Live => NEWS_LIVE_URL,
-            AccountType::Paper => NEWS_SANDBOX_URL,
-        };
-        Self::connect(api_key, url).await
+        Self::connect(api_key, news_url(account_type)).await
+    }
+}
+
+/// Paper-trading keys stream from production: the `stream.data.sandbox`
+/// host belongs to Alpaca's Broker API and rejects them.
+fn news_url(_account_type: AccountType) -> &'static str {
+    NEWS_LIVE_URL
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn news_stream_uses_production_host_for_every_account() {
+        let live = news_url(AccountType::Live);
+        assert_eq!(
+            news_url(AccountType::Paper),
+            live,
+            "news must yield the same URL for live and paper accounts",
+        );
+        assert_eq!(live, "wss://stream.data.alpaca.markets/v1beta1/news");
     }
 }

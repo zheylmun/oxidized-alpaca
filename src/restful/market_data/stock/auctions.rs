@@ -2,7 +2,7 @@ use crate::{
     RestFeed,
     restful::{MarketDataClient, SortDirection, null_def_vec},
 };
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
 
@@ -44,7 +44,7 @@ pub struct DailyAuctions {
 pub struct AuctionEntry {
     /// The timestamp of the auction.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// The auction price.
     #[serde(rename = "p")]
     pub price: f64,
@@ -77,9 +77,9 @@ pub struct StockAuctionsRequest<'a> {
     #[serde(skip)]
     symbol: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    start: Option<DateTime<Utc>>,
+    start: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    end: Option<DateTime<Utc>>,
+    end: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
     feed: Option<RestFeed>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -96,12 +96,12 @@ pub struct StockAuctionsRequest<'a> {
 
 impl StockAuctionsRequest<'_> {
     /// Set the start time filter.
-    pub fn start(mut self, start: DateTime<Utc>) -> Self {
+    pub fn start(mut self, start: Timestamp) -> Self {
         self.start = Some(start);
         self
     }
     /// Set the end time filter.
-    pub fn end(mut self, end: DateTime<Utc>) -> Self {
+    pub fn end(mut self, end: Timestamp) -> Self {
         self.end = Some(end);
         self
     }
@@ -183,7 +183,6 @@ mod tests {
     use super::AuctionsResponse;
     use crate::AccountType;
     use crate::restful::{MarketDataClient, SortDirection};
-    use chrono::NaiveDate;
     use serial_test::serial;
     use std::env;
 
@@ -205,7 +204,7 @@ mod tests {
         let client = paper_client();
         let request = client
             .stock_auctions("AAPL")
-            .asof(AsOf::Date(NaiveDate::from_ymd_opt(2025, 1, 15).unwrap()))
+            .asof(AsOf::Date(jiff::civil::date(2025, 1, 15)))
             .currency("USD")
             .sort(SortDirection::Desc);
         let query = serde_urlencoded::to_string(&request).unwrap();

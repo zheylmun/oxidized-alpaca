@@ -2,7 +2,7 @@ use crate::OptionContractId;
 use crate::restful::{
     TradingClient, string_as_decimal, string_as_optional_decimal, string_as_optional_u64,
 };
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use reqwest::Method;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
@@ -85,7 +85,7 @@ pub struct OptionContract {
     /// Option chain symbol.
     pub chain_symbol: Option<String>,
     /// Contract expiration date.
-    pub expiration_date: NaiveDate,
+    pub expiration_date: Date,
     /// Root symbol of the option.
     pub root_symbol: Option<String>,
     /// Underlying asset symbol.
@@ -118,10 +118,10 @@ pub struct OptionContract {
     pub close_price: Option<Decimal>,
     /// Date of the close price.
     #[serde(default)]
-    pub close_price_date: Option<NaiveDate>,
+    pub close_price_date: Option<Date>,
     /// Date of the open-interest figure.
     #[serde(default)]
-    pub open_interest_date: Option<NaiveDate>,
+    pub open_interest_date: Option<Date>,
     /// Deliverables underlying the contract (included when requested with
     /// `show_deliverables`).
     #[serde(default)]
@@ -147,11 +147,11 @@ pub struct ListOptionContractsRequest<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     status: Option<ContractStatus>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    expiration_date: Option<NaiveDate>,
+    expiration_date: Option<Date>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    expiration_date_gte: Option<NaiveDate>,
+    expiration_date_gte: Option<Date>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    expiration_date_lte: Option<NaiveDate>,
+    expiration_date_lte: Option<Date>,
     #[serde(skip_serializing_if = "Option::is_none")]
     root_symbol: Option<String>,
     #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
@@ -192,19 +192,19 @@ impl ListOptionContractsRequest<'_> {
     }
 
     /// Filter by exact expiration date.
-    pub fn expiration_date(mut self, date: NaiveDate) -> Self {
+    pub fn expiration_date(mut self, date: Date) -> Self {
         self.expiration_date = Some(date);
         self
     }
 
     /// Filter by minimum expiration date.
-    pub fn expiration_date_gte(mut self, date: NaiveDate) -> Self {
+    pub fn expiration_date_gte(mut self, date: Date) -> Self {
         self.expiration_date_gte = Some(date);
         self
     }
 
     /// Filter by maximum expiration date.
-    pub fn expiration_date_lte(mut self, date: NaiveDate) -> Self {
+    pub fn expiration_date_lte(mut self, date: Date) -> Self {
         self.expiration_date_lte = Some(date);
         self
     }
@@ -398,7 +398,7 @@ mod tests {
         assert_eq!(contract.multiplier, Decimal::from_str_exact("100").unwrap());
         assert_eq!(
             contract.open_interest_date,
-            Some(chrono::NaiveDate::from_ymd_opt(2024, 12, 30).unwrap())
+            Some(jiff::civil::date(2024, 12, 30))
         );
         let deliverables = contract.deliverables.as_ref().unwrap();
         assert_eq!(deliverables.len(), 1);

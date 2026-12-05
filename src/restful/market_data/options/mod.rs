@@ -7,7 +7,7 @@ pub mod snapshots;
 /// Option trades endpoint types and methods.
 pub mod trades;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Deserialize;
 
 /// An option bar (OHLCV).
@@ -16,7 +16,7 @@ use serde::Deserialize;
 pub struct OptionBar {
     /// The bar timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// The open price.
     #[serde(rename = "o")]
     pub open: f64,
@@ -46,7 +46,7 @@ pub struct OptionBar {
 pub struct OptionTrade {
     /// The trade timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// The exchange code.
     #[serde(rename = "x")]
     pub exchange: String,
@@ -67,7 +67,7 @@ pub struct OptionTrade {
 pub struct OptionQuote {
     /// The quote timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// The bid exchange code.
     #[serde(rename = "bx")]
     pub bid_exchange: String,
