@@ -40,6 +40,27 @@ impl From<socketeer::Error> for Error {
     }
 }
 
+#[cfg(feature = "streaming")]
+impl From<socketeer::SendError> for Error {
+    fn from(value: socketeer::SendError) -> Self {
+        socketeer::Error::from(value).into()
+    }
+}
+
+#[cfg(feature = "streaming")]
+impl From<socketeer::RecvError> for Error {
+    fn from(value: socketeer::RecvError) -> Self {
+        socketeer::Error::from(value).into()
+    }
+}
+
+#[cfg(feature = "streaming")]
+impl From<socketeer::CloseReason> for Error {
+    fn from(value: socketeer::CloseReason) -> Self {
+        socketeer::Error::from(value).into()
+    }
+}
+
 /// Opaque error returned by the REST transport.
 ///
 /// The crate uses [`reqwest`] internally, but its concrete error type is
@@ -290,7 +311,7 @@ mod tests {
     #[cfg(feature = "streaming")]
     #[test]
     fn websocket_error_display_includes_inner_cause() {
-        let inner = socketeer::Error::WebsocketClosed;
+        let inner = socketeer::Error::Closing;
         let inner_text = inner.to_string();
         let err: Error = inner.into();
         let rendered = err.to_string();
@@ -352,7 +373,7 @@ mod tests {
     #[cfg(feature = "streaming")]
     #[test]
     fn websocket_error_newtype_constructible_directly_from_socketeer() {
-        let inner = socketeer::Error::WebsocketClosed;
+        let inner = socketeer::Error::Closing;
         let inner_text = inner.to_string();
         let ws: WebsocketError = inner.into();
         assert_eq!(

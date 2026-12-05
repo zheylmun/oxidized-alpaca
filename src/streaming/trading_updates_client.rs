@@ -122,7 +122,7 @@ impl TradingUpdatesClient {
 
     /// Close the WebSocket connection and shut down the client.
     pub async fn shut_down(self) -> Result<(), Error> {
-        self.websocket.close_connection().await?;
+        self.websocket.close().await?;
         Ok(())
     }
 

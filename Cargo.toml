@@ -14,7 +14,7 @@ streaming = ["dep:socketeer"]
 tracing = ["dep:tracing"]
 
 [dependencies]
-socketeer = { version = "0.5", features = ["msgpack", "tracing"], optional = true }
+socketeer = { version = "0.6", features = ["msgpack", "tracing"], optional = true }
 chrono = { version = "0.4", features = ["serde"] }
 futures = "0.3"
 reqwest = { version = "0.13", features = ["json", "query"], optional = true }
@@ -26,11 +26,10 @@ thiserror = "2"
 tokio = { version = "1", default-features = false, features = ["macros"] }
 tracing = { version = "0.1", optional = true }
 url = "2"
-serde_path_to_error = "0.1.16"
 
 [dev-dependencies]
-serial_test = "3"
-socketeer = { version = "0.5", features = ["mocking"] }
+serial_test = "4"
+socketeer = { version = "0.6", features = ["mocking"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
 tracing-subscriber = "0.3"
 serde_urlencoded = "0.7"
