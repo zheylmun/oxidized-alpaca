@@ -25,6 +25,20 @@ pub enum AccountStatus {
     Active,
     /// The account application has been rejected.
     Rejected,
+    /// Account status `INACTIVE`.
+    Inactive,
+    /// Account status `PAPER_ONLY`.
+    PaperOnly,
+    /// Account status `APPROVED`.
+    Approved,
+    /// Account status `ACCOUNT_CLOSED`.
+    AccountClosed,
+    /// Account status `ACCOUNT_CLOSED_PENDING`.
+    AccountClosedPending,
+    /// Account status `ACTION_REQUIRED`.
+    ActionRequired,
+    /// Account status `LIMITED`.
+    Limited,
 }
 
 /// Account base currency.
@@ -282,5 +296,31 @@ mod tests {
         assert_eq!(account.pattern_day_trader, None);
         assert_eq!(account.daytrade_count, None);
         assert_eq!(account.daytrading_buying_power, None);
+    }
+
+    #[test]
+    fn account_status_decodes_every_documented_value() {
+        for (wire, expected) in [
+            ("INACTIVE", AccountStatus::Inactive),
+            ("PAPER_ONLY", AccountStatus::PaperOnly),
+            ("ONBOARDING", AccountStatus::Onboarding),
+            ("SUBMISSION_FAILED", AccountStatus::SubmissionFailed),
+            ("SUBMITTED", AccountStatus::Submitted),
+            ("ACCOUNT_UPDATED", AccountStatus::Updated),
+            ("APPROVAL_PENDING", AccountStatus::ApprovalPending),
+            ("ACTIVE", AccountStatus::Active),
+            ("REJECTED", AccountStatus::Rejected),
+            ("ACCOUNT_CLOSED", AccountStatus::AccountClosed),
+            ("APPROVED", AccountStatus::Approved),
+            (
+                "ACCOUNT_CLOSED_PENDING",
+                AccountStatus::AccountClosedPending,
+            ),
+            ("ACTION_REQUIRED", AccountStatus::ActionRequired),
+            ("LIMITED", AccountStatus::Limited),
+        ] {
+            let parsed: AccountStatus = serde_json::from_str(&format!("\"{wire}\"")).unwrap();
+            assert_eq!(parsed, expected, "{wire}");
+        }
     }
 }

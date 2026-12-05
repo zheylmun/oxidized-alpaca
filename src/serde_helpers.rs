@@ -27,6 +27,23 @@ where
     }
 }
 
+/// Deserialize an optional value that Alpaca encodes as an empty string when
+/// absent (e.g. `"exchange": ""`), treating `null` and `""` as `None`.
+#[cfg(feature = "restful")]
+pub(crate) fn empty_string_as_none<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: serde::de::DeserializeOwned,
+{
+    match Option::<String>::deserialize(deserializer)? {
+        None => Ok(None),
+        Some(raw) if raw.is_empty() => Ok(None),
+        Some(raw) => {
+            T::deserialize(serde::de::value::StringDeserializer::<D::Error>::new(raw)).map(Some)
+        }
+    }
+}
+
 pub(crate) fn null_def_vec<'de, D, T>(deserializer: D) -> Result<Vec<T>, D::Error>
 where
     D: Deserializer<'de>,

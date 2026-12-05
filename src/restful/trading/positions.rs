@@ -43,8 +43,10 @@ pub struct Position {
     pub asset_id: AssetId,
     /// Ticker symbol.
     pub symbol: String,
-    /// Exchange the asset is traded on.
-    pub exchange: Exchange,
+    /// Exchange the asset is traded on, or `None` when Alpaca reports no
+    /// exchange, as it does for options positions.
+    #[serde(deserialize_with = "crate::serde_helpers::empty_string_as_none")]
+    pub exchange: Option<Exchange>,
     /// Asset class.
     pub asset_class: AssetClass,
     /// Whether the asset is marginable.
@@ -279,5 +281,31 @@ mod tests {
             position.avg_entry_price,
             Decimal::from_str_exact("150.25").unwrap()
         );
+    }
+
+    #[test]
+    fn option_position_with_empty_exchange_has_no_exchange() {
+        let json = r#"{
+            "asset_id": "904837e3-3b76-47ec-b432-046db621571b",
+            "symbol": "AAPL250117C00150000",
+            "exchange": "",
+            "asset_class": "us_option",
+            "asset_marginable": true,
+            "avg_entry_price": "1.25",
+            "qty": "1",
+            "qty_available": "1",
+            "side": "long",
+            "market_value": "150.00",
+            "cost_basis": "125.00",
+            "unrealized_pl": "25.00",
+            "unrealized_plpc": "0.2",
+            "unrealized_intraday_pl": "5.00",
+            "unrealized_intraday_plpc": "0.03",
+            "current_price": "1.50",
+            "lastday_price": "1.45",
+            "change_today": "0.03"
+        }"#;
+        let position: Position = serde_json::from_str(json).unwrap();
+        assert_eq!(position.exchange, None);
     }
 }

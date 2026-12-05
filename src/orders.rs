@@ -68,6 +68,8 @@ pub enum TimeInForce {
     Ioc,
     /// Fill or Kill.
     Fok,
+    /// Good till date. Event contracts only.
+    Gtd,
 }
 
 /// Order class for advanced order types.
@@ -129,6 +131,9 @@ pub enum OrderStatus {
     PendingReplace,
     /// New order is pending acceptance.
     PendingNew,
+    /// Order is waiting for review; once approved it can move to accepted,
+    /// new, or a fill state. Rare.
+    PendingReview,
     /// Order has been accepted.
     Accepted,
     /// Order has been accepted for bidding.
@@ -271,4 +276,22 @@ pub struct Order {
     /// Legs of a multi-leg order. Empty for single-leg orders.
     #[serde(default, deserialize_with = "null_def_vec")]
     pub legs: Vec<Order>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn order_status_decodes_pending_review() {
+        let parsed: OrderStatus = serde_json::from_str("\"pending_review\"").unwrap();
+        assert_eq!(parsed, OrderStatus::PendingReview);
+    }
+
+    #[test]
+    fn time_in_force_round_trips_gtd() {
+        let parsed: TimeInForce = serde_json::from_str("\"gtd\"").unwrap();
+        assert_eq!(parsed, TimeInForce::Gtd);
+        assert_eq!(serde_json::to_string(&parsed).unwrap(), "\"gtd\"");
+    }
 }
