@@ -1,6 +1,6 @@
 use crate::AccountId;
 use crate::restful::{TradingClient, string_as_decimal, string_as_optional_decimal};
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::{Timestamp, civil::Date};
 use reqwest::Method;
 use rust_decimal::Decimal;
 use serde::Deserialize;
@@ -78,7 +78,7 @@ pub struct AccountDetails {
     /// If true, account activity by user is prohibited.
     pub account_blocked: bool,
     /// Timestamp this account was created at
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     /// Flag to denote whether or not the account is permitted to short
     pub shorting_enabled: bool,
     /// Real-time MtM value of all long positions held in the account
@@ -119,7 +119,7 @@ pub struct AccountDetails {
     #[serde(default)]
     pub daytrade_count: Option<u32>,
     /// The date of the snapshot for last_* fields
-    pub balance_asof: NaiveDate,
+    pub balance_asof: Date,
     /// Account maintenance margin requirement on the previous trading day
     #[serde(deserialize_with = "string_as_decimal")]
     pub last_maintenance_margin: Decimal,

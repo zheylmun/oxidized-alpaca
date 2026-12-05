@@ -1,6 +1,6 @@
 use crate::restful::TradingClient;
 use crate::{AccountId, WatchlistId};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
 
@@ -15,9 +15,9 @@ pub struct Watchlist {
     /// Account ID that owns this watchlist.
     pub account_id: AccountId,
     /// Timestamp when the watchlist was created.
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     /// Timestamp when the watchlist was last updated.
-    pub updated_at: DateTime<Utc>,
+    pub updated_at: Timestamp,
     /// Watchlist name.
     pub name: String,
     /// Assets in the watchlist.

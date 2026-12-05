@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::streaming::wire::StreamError;
@@ -133,7 +133,7 @@ pub struct CryptoBarEvent {
     pub trade_count: Option<i64>,
     /// Bar timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
 }
 
 /// Real-time crypto quote with bid and ask.
@@ -157,7 +157,7 @@ pub struct CryptoQuoteEvent {
     pub ask_size: f64,
     /// Quote timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
 }
 
 /// Real-time crypto trade event.
@@ -181,7 +181,7 @@ pub struct CryptoTradeEvent {
     pub taker_side: Option<CryptoTakerSide>,
     /// Trade timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
 }
 
 /// One side of an orderbook level.
@@ -206,7 +206,7 @@ pub struct CryptoOrderbookEvent {
     pub symbol: String,
     /// Update timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// Bid levels.
     #[serde(rename = "b")]
     pub bids: Vec<CryptoBookLevel>,

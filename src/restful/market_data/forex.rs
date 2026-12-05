@@ -1,5 +1,5 @@
 use crate::restful::MarketDataClient;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use reqwest::Method;
 use serde::Deserialize;
 
@@ -18,7 +18,7 @@ pub struct ForexRate {
     pub mid_price: f64,
     /// The rate timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
 }
 
 #[derive(Debug, Deserialize)]

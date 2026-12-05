@@ -9,7 +9,7 @@ pub mod snapshots;
 /// Crypto trades endpoint types and methods.
 pub mod trades;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::crypto::CryptoTakerSide;
@@ -59,7 +59,7 @@ impl std::fmt::Display for CryptoLocation {
 pub struct CryptoBar {
     /// The bar timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// The open price.
     #[serde(rename = "o")]
     pub open: f64,
@@ -89,7 +89,7 @@ pub struct CryptoBar {
 pub struct CryptoTrade {
     /// The trade timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// The trade price.
     #[serde(rename = "p")]
     pub price: f64,
@@ -115,7 +115,7 @@ pub struct CryptoTrade {
 pub struct CryptoQuote {
     /// The quote timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// The bid price.
     #[serde(rename = "bp")]
     pub bid_price: f64,
@@ -169,7 +169,7 @@ pub struct OrderbookEntry {
 pub struct CryptoOrderbook {
     /// The orderbook timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// The bid entries.
     #[serde(rename = "b")]
     pub bids: Vec<OrderbookEntry>,

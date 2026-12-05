@@ -273,7 +273,7 @@ async fn main() -> Result<(), Error> {
 Pull a month of daily bars for AAPL:
 
 ```rust
-use chrono::DateTime;
+use oxidized_alpaca::jiff::Timestamp;
 use std::str::FromStr;
 use oxidized_alpaca::{
     AccountType, Error, MarketDataClient, restful::market_data::TimeFrame,
@@ -284,8 +284,8 @@ async fn main() -> Result<(), Error> {
     let client = MarketDataClient::new(AccountType::Paper)?;
     let bars = client
         .stock_bars("AAPL", TimeFrame::ONE_DAY)
-        .start(DateTime::from_str("2023-01-01T00:00:00Z").unwrap())
-        .end(DateTime::from_str("2023-01-31T23:59:59Z").unwrap())
+        .start(Timestamp::from_str("2023-01-01T00:00:00Z").unwrap())
+        .end(Timestamp::from_str("2023-01-31T23:59:59Z").unwrap())
         .execute()
         .await?;
     println!("{bars:?}");

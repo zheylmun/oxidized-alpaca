@@ -1,6 +1,6 @@
 use crate::error::JsonError;
 use crate::restful::{MarketDataClient, SortDirection};
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use reqwest::Method;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
@@ -183,9 +183,9 @@ pub struct CorporateActionsRequest<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     region: Option<CorporateActionsRegion>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    start: Option<NaiveDate>,
+    start: Option<Date>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    end: Option<NaiveDate>,
+    end: Option<Date>,
     #[serde(skip_serializing_if = "Option::is_none")]
     limit: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -229,13 +229,13 @@ impl CorporateActionsRequest<'_> {
     }
 
     /// Only return events on or after this calendar date.
-    pub fn start(mut self, start: NaiveDate) -> Self {
+    pub fn start(mut self, start: Date) -> Self {
         self.start = Some(start);
         self
     }
 
     /// Only return events on or before this calendar date.
-    pub fn end(mut self, end: NaiveDate) -> Self {
+    pub fn end(mut self, end: Date) -> Self {
         self.end = Some(end);
         self
     }
@@ -293,7 +293,7 @@ impl MarketDataClient {
     /// let actions = client.corporate_actions()
     ///     .symbols(&["AAPL"])
     ///     .types(&[CorporateActionType::CashDividend])
-    ///     .start(NaiveDate::from_ymd_opt(2025, 1, 1).unwrap())
+    ///     .start(jiff::civil::date(2025, 1, 1))
     ///     .execute().await?;
     /// ```
     pub fn corporate_actions(&self) -> CorporateActionsRequest<'_> {
@@ -357,8 +357,8 @@ mod tests {
                 CorporateActionType::SpinOff,
             ])
             .ids(&["abc-1", "def-2"])
-            .start(NaiveDate::from_ymd_opt(2025, 1, 1).unwrap())
-            .end(NaiveDate::from_ymd_opt(2025, 12, 31).unwrap())
+            .start(jiff::civil::date(2025, 1, 1))
+            .end(jiff::civil::date(2025, 12, 31))
             .limit(50)
             .sort(SortDirection::Desc);
         let query = serde_urlencoded::to_string(&request).unwrap();

@@ -19,6 +19,11 @@
 //! fixed-point, a `Money` newtype, etc.) rather than computing on the wire
 //! types directly.
 #![warn(missing_docs)]
+/// The date and time library used by every timestamp and date in this crate.
+///
+/// Re-exported so callers can name these types without adding a `jiff`
+/// dependency whose version might not match.
+pub use jiff;
 /// Asset domain types shared between the REST and streaming APIs.
 pub mod asset;
 pub use asset::AssetClass;

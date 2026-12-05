@@ -1,4 +1,4 @@
-use chrono::{Duration, Utc};
+use oxidized_alpaca::jiff::{Timestamp, ToSpan};
 use oxidized_alpaca::{
     AccountType, Error, MarketDataClient,
     restful::market_data::{
@@ -32,8 +32,8 @@ async fn market_data_endpoints_live_smoke() {
     // historical request to a narrow window so the smoke test stays fast
     // on CI. A 7-day window handles weekends/holidays while keeping the
     // payload tiny.
-    let window_end = Utc::now();
-    let window_start = window_end - Duration::days(7);
+    let window_end = Timestamp::now();
+    let window_start = window_end - 168.hours();
 
     // Stocks
     let bars = client

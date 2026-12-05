@@ -1,6 +1,6 @@
 use crate::restful::{SortDirection, TradingClient, string_as_optional_decimal};
 use crate::{ActivityId, OrderId};
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::{Timestamp, civil::Date};
 use reqwest::Method;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
@@ -234,7 +234,7 @@ pub struct Activity {
     pub symbol: Option<String>,
     /// Date of the activity.
     #[serde(default)]
-    pub date: Option<NaiveDate>,
+    pub date: Option<Date>,
     /// Net dollar amount of the activity.
     #[serde(default, deserialize_with = "string_as_optional_decimal")]
     pub net_amount: Option<Decimal>,
@@ -261,7 +261,7 @@ pub struct Activity {
     pub order_id: Option<OrderId>,
     /// Timestamp of the transaction.
     #[serde(default)]
-    pub transaction_time: Option<DateTime<Utc>>,
+    pub transaction_time: Option<Timestamp>,
     /// Description of the activity.
     #[serde(default)]
     pub description: Option<String>,
@@ -276,7 +276,7 @@ pub struct Activity {
     pub status: Option<ActivityStatus>,
     /// Creation timestamp (non-trade activities).
     #[serde(default)]
-    pub created_at: Option<DateTime<Utc>>,
+    pub created_at: Option<Timestamp>,
     /// CUSIP of the security involved (non-trade activities).
     #[serde(default)]
     pub cusip: Option<String>,
@@ -300,11 +300,11 @@ pub struct ListActivitiesRequest<'a> {
     #[serde(skip)]
     limit: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    date: Option<NaiveDate>,
+    date: Option<Date>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    until: Option<DateTime<Utc>>,
+    until: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    after: Option<DateTime<Utc>>,
+    after: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
     direction: Option<SortDirection>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -322,17 +322,17 @@ impl ListActivitiesRequest<'_> {
         self
     }
     /// Filter by exact date.
-    pub fn date(mut self, date: NaiveDate) -> Self {
+    pub fn date(mut self, date: Date) -> Self {
         self.date = Some(date);
         self
     }
     /// Only return activities before this timestamp.
-    pub fn until(mut self, until: DateTime<Utc>) -> Self {
+    pub fn until(mut self, until: Timestamp) -> Self {
         self.until = Some(until);
         self
     }
     /// Only return activities after this timestamp.
-    pub fn after(mut self, after: DateTime<Utc>) -> Self {
+    pub fn after(mut self, after: Timestamp) -> Self {
         self.after = Some(after);
         self
     }

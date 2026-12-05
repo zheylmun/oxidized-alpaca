@@ -3,7 +3,7 @@ use crate::{
     error::Error,
     restful::{MarketDataClient, SortDirection, market_data::TimeFrame, null_def_vec},
 };
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
 
@@ -30,10 +30,10 @@ pub struct StockBarsRequest<'a> {
     limit: Option<usize>,
     /// Filter bars equal to or after this time.
     #[serde(skip_serializing_if = "Option::is_none")]
-    start: Option<DateTime<Utc>>,
+    start: Option<Timestamp>,
     /// Filter bars equal to or before this time.
     #[serde(skip_serializing_if = "Option::is_none")]
-    end: Option<DateTime<Utc>>,
+    end: Option<Timestamp>,
     /// The adjustment(s) to use (defaults to raw). Multiple values are
     /// comma-joined per Alpaca's docs (e.g. `split,dividend,spin-off`).
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -66,13 +66,13 @@ impl StockBarsRequest<'_> {
     }
 
     /// Set the `start` date for the bars request.
-    pub fn start(mut self, start: DateTime<Utc>) -> Self {
+    pub fn start(mut self, start: Timestamp) -> Self {
         self.start = Some(start);
         self
     }
 
     /// Set the `end` date for the bars request.
-    pub fn end(mut self, end: DateTime<Utc>) -> Self {
+    pub fn end(mut self, end: Timestamp) -> Self {
         self.end = Some(end);
         self
     }
@@ -240,9 +240,9 @@ pub struct StockBarsMultiRequest<'a> {
     #[serde(skip)]
     limit: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    start: Option<DateTime<Utc>>,
+    start: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    end: Option<DateTime<Utc>>,
+    end: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
     adjustment: Option<AdjustmentList>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -265,12 +265,12 @@ impl StockBarsMultiRequest<'_> {
         self
     }
     /// Set the start time filter.
-    pub fn start(mut self, start: DateTime<Utc>) -> Self {
+    pub fn start(mut self, start: Timestamp) -> Self {
         self.start = Some(start);
         self
     }
     /// Set the end time filter.
-    pub fn end(mut self, end: DateTime<Utc>) -> Self {
+    pub fn end(mut self, end: Timestamp) -> Self {
         self.end = Some(end);
         self
     }
@@ -472,16 +472,12 @@ mod tests {
         );
     }
 
-    fn sample_start() -> DateTime<Utc> {
-        DateTime::parse_from_rfc3339("2026-01-02T14:30:00Z")
-            .unwrap()
-            .with_timezone(&Utc)
+    fn sample_start() -> Timestamp {
+        "2026-01-02T14:30:00Z".parse::<Timestamp>().unwrap()
     }
 
-    fn sample_end() -> DateTime<Utc> {
-        DateTime::parse_from_rfc3339("2026-01-03T20:00:00Z")
-            .unwrap()
-            .with_timezone(&Utc)
+    fn sample_end() -> Timestamp {
+        "2026-01-03T20:00:00Z".parse::<Timestamp>().unwrap()
     }
 
     #[test]

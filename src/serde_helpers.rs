@@ -1,7 +1,7 @@
 //! Shared serde helpers used by both REST and streaming types.
 
 #[cfg(feature = "restful")]
-use chrono::{DateTime, TimeZone, Utc};
+use jiff::Timestamp;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Deserializer};
 
@@ -131,18 +131,17 @@ mod tests {
 }
 
 #[cfg(feature = "restful")]
-pub(crate) fn unix_seconds_vec_as_datetimes<'de, D>(
+pub(crate) fn unix_seconds_vec_as_timestamps<'de, D>(
     deserializer: D,
-) -> Result<Vec<DateTime<Utc>>, D::Error>
+) -> Result<Vec<Timestamp>, D::Error>
 where
     D: Deserializer<'de>,
 {
     let raw = Vec::<i64>::deserialize(deserializer)?;
     raw.into_iter()
         .map(|secs| {
-            Utc.timestamp_opt(secs, 0)
-                .single()
-                .ok_or_else(|| serde::de::Error::custom(format!("invalid unix timestamp: {secs}")))
+            Timestamp::from_second(secs)
+                .map_err(|_| serde::de::Error::custom(format!("invalid unix timestamp: {secs}")))
         })
         .collect()
 }

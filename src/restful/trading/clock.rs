@@ -1,5 +1,5 @@
 use crate::restful::TradingClient;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use reqwest::Method;
 use serde::Deserialize;
 
@@ -8,13 +8,13 @@ use serde::Deserialize;
 #[non_exhaustive]
 pub struct Clock {
     /// Current timestamp.
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// Whether the market is currently open.
     pub is_open: bool,
     /// Next market open time.
-    pub next_open: DateTime<Utc>,
+    pub next_open: Timestamp,
     /// Next market close time.
-    pub next_close: DateTime<Utc>,
+    pub next_close: Timestamp,
 }
 
 impl TradingClient {

@@ -1,5 +1,5 @@
 use crate::restful::{MarketDataClient, SortDirection, null_def_vec};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
 
@@ -17,9 +17,9 @@ pub struct NewsArticle {
     /// The author name.
     pub author: String,
     /// When the article was created.
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     /// When the article was last updated.
-    pub updated_at: DateTime<Utc>,
+    pub updated_at: Timestamp,
     /// The article URL.
     #[serde(default)]
     pub url: Option<String>,
@@ -91,9 +91,9 @@ pub struct NewsRequest<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     symbols: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    start: Option<DateTime<Utc>>,
+    start: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    end: Option<DateTime<Utc>>,
+    end: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
     limit: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -113,12 +113,12 @@ impl NewsRequest<'_> {
         self
     }
     /// Set the start time filter.
-    pub fn start(mut self, start: DateTime<Utc>) -> Self {
+    pub fn start(mut self, start: Timestamp) -> Self {
         self.start = Some(start);
         self
     }
     /// Set the end time filter.
-    pub fn end(mut self, end: DateTime<Utc>) -> Self {
+    pub fn end(mut self, end: Timestamp) -> Self {
         self.end = Some(end);
         self
     }

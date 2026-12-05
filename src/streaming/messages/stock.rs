@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::streaming::wire::StreamError;
@@ -158,7 +158,7 @@ pub struct StockBar {
     pub trade_count: Option<i64>,
     /// Bar timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
 }
 
 /// Real-time quote with bid and ask data.
@@ -191,7 +191,7 @@ pub struct StockQuoteEvent {
     pub conditions: Option<Vec<String>>,
     /// Quote timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// Tape identifier.
     #[serde(rename = "z")]
     pub tape: Option<String>,
@@ -218,7 +218,7 @@ pub struct StockTradeEvent {
     pub size: f64,
     /// Trade timestamp.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// Trade condition flags.
     #[serde(rename = "c")]
     pub conditions: Option<Vec<String>>,
@@ -263,7 +263,7 @@ pub struct StockTradeCorrection {
     pub corrected_conditions: Option<Vec<String>>,
     /// Timestamp of the correction.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// Tape identifier.
     #[serde(rename = "z")]
     pub tape: Option<String>,
@@ -305,7 +305,7 @@ pub struct StockTradeCancelError {
     pub action: TradeCancelAction,
     /// Timestamp of the cancellation/erratum.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// Tape identifier.
     #[serde(rename = "z")]
     pub tape: Option<String>,
@@ -332,7 +332,7 @@ pub struct StockTradingStatus {
     pub reason_message: String,
     /// Timestamp of the status change.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// Tape identifier.
     #[serde(rename = "z")]
     pub tape: Option<String>,
@@ -356,7 +356,7 @@ pub struct StockLuld {
     pub indicator: String,
     /// Timestamp of the band update.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// Tape identifier.
     #[serde(rename = "z")]
     pub tape: Option<String>,
@@ -377,7 +377,7 @@ pub struct StockImbalance {
     pub tape: Option<String>,
     /// Timestamp of the imbalance event.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
 }
 
 /// Messages received from the stock streaming feed.

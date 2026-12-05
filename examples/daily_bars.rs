@@ -1,4 +1,4 @@
-use chrono::DateTime;
+use oxidized_alpaca::jiff::Timestamp;
 use oxidized_alpaca::{AccountType, Error, MarketDataClient, restful::market_data::TimeFrame};
 use std::str::FromStr;
 
@@ -8,8 +8,8 @@ async fn main() -> Result<(), Error> {
     tracing_subscriber::fmt().init();
     let bars = client
         .stock_bars("AAPL", TimeFrame::ONE_DAY)
-        .start(DateTime::from_str("2023-01-01T00:00:00Z").unwrap())
-        .end(DateTime::from_str("2023-01-31T23:59:59Z").unwrap())
+        .start(Timestamp::from_str("2023-01-01T00:00:00Z").unwrap())
+        .end(Timestamp::from_str("2023-01-31T23:59:59Z").unwrap())
         .execute()
         .await?;
     print!("{:?}", bars);

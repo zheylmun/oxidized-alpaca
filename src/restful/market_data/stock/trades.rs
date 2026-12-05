@@ -2,7 +2,7 @@ use crate::{
     RestFeed,
     restful::{MarketDataClient, SortDirection, null_def_vec},
 };
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
 
@@ -15,7 +15,7 @@ use crate::restful::market_data::pagination;
 pub struct StockTrade {
     /// The timestamp of the trade.
     #[serde(rename = "t")]
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     /// The exchange code.
     #[serde(rename = "x")]
     pub exchange: String,
@@ -70,9 +70,9 @@ pub struct StockTradesRequest<'a> {
     #[serde(skip)]
     symbol: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    start: Option<DateTime<Utc>>,
+    start: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    end: Option<DateTime<Utc>>,
+    end: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
     feed: Option<RestFeed>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -89,12 +89,12 @@ pub struct StockTradesRequest<'a> {
 
 impl StockTradesRequest<'_> {
     /// Set the start time filter.
-    pub fn start(mut self, start: DateTime<Utc>) -> Self {
+    pub fn start(mut self, start: Timestamp) -> Self {
         self.start = Some(start);
         self
     }
     /// Set the end time filter.
-    pub fn end(mut self, end: DateTime<Utc>) -> Self {
+    pub fn end(mut self, end: Timestamp) -> Self {
         self.end = Some(end);
         self
     }
@@ -215,9 +215,9 @@ pub struct StockTradesMultiRequest<'a> {
     client: &'a MarketDataClient,
     symbols: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    start: Option<DateTime<Utc>>,
+    start: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    end: Option<DateTime<Utc>>,
+    end: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
     feed: Option<RestFeed>,
     /// Per-symbol cap applied client-side during pagination, with each
@@ -238,12 +238,12 @@ pub struct StockTradesMultiRequest<'a> {
 
 impl StockTradesMultiRequest<'_> {
     /// Set the start time filter.
-    pub fn start(mut self, start: DateTime<Utc>) -> Self {
+    pub fn start(mut self, start: Timestamp) -> Self {
         self.start = Some(start);
         self
     }
     /// Set the end time filter.
-    pub fn end(mut self, end: DateTime<Utc>) -> Self {
+    pub fn end(mut self, end: Timestamp) -> Self {
         self.end = Some(end);
         self
     }
@@ -353,16 +353,12 @@ mod tests {
         MarketDataClient::new(AccountType::Paper).unwrap()
     }
 
-    fn sample_start() -> DateTime<Utc> {
-        DateTime::parse_from_rfc3339("2026-01-02T14:30:00Z")
-            .unwrap()
-            .with_timezone(&Utc)
+    fn sample_start() -> Timestamp {
+        "2026-01-02T14:30:00Z".parse::<Timestamp>().unwrap()
     }
 
-    fn sample_end() -> DateTime<Utc> {
-        DateTime::parse_from_rfc3339("2026-01-03T20:00:00Z")
-            .unwrap()
-            .with_timezone(&Utc)
+    fn sample_end() -> Timestamp {
+        "2026-01-03T20:00:00Z".parse::<Timestamp>().unwrap()
     }
 
     #[test]

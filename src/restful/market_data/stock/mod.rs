@@ -1,4 +1,4 @@
-use chrono::{DateTime, NaiveDate, Utc};
+use jiff::{Timestamp, civil::Date};
 use serde::{Deserialize, Serialize, Serializer};
 
 /// Stock auctions endpoint types and methods.
@@ -28,7 +28,7 @@ pub mod trades;
 #[non_exhaustive]
 pub enum AsOf {
     /// A specific calendar date (sent as `YYYY-MM-DD`).
-    Date(NaiveDate),
+    Date(Date),
     /// Skip symbol mapping (sent as the literal `-`).
     SkipSymbolMapping,
 }
@@ -36,7 +36,7 @@ pub enum AsOf {
 impl Serialize for AsOf {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         match self {
-            Self::Date(date) => serializer.collect_str(&date.format("%Y-%m-%d")),
+            Self::Date(date) => serializer.collect_str(date),
             Self::SkipSymbolMapping => serializer.serialize_str("-"),
         }
     }
@@ -167,7 +167,7 @@ impl Serialize for AdjustmentList {
 pub struct Bar {
     /// The beginning time of this bar.
     #[serde(rename = "t")]
-    pub time: DateTime<Utc>,
+    pub time: Timestamp,
     /// The open price.
     #[serde(rename = "o")]
     pub open: f64,
@@ -194,11 +194,10 @@ pub struct Bar {
 #[cfg(test)]
 mod tests {
     use super::{Adjustment, AdjustmentList, AsOf};
-    use chrono::NaiveDate;
 
     #[test]
     fn asof_date_serializes_as_iso_calendar_day() {
-        let asof = AsOf::Date(NaiveDate::from_ymd_opt(2024, 1, 15).unwrap());
+        let asof = AsOf::Date(jiff::civil::date(2024, 1, 15));
         assert_eq!(serde_json::to_string(&asof).unwrap(), "\"2024-01-15\"");
     }
 

@@ -1,6 +1,6 @@
 use crate::restful::{SortDirection, TradingClient};
 use crate::{AssetClass, ClientOrderId, OrderId};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use reqwest::Method;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
@@ -364,9 +364,9 @@ pub struct ListOrdersRequest<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     limit: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    after: Option<DateTime<Utc>>,
+    after: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    until: Option<DateTime<Utc>>,
+    until: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
     direction: Option<SortDirection>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -400,7 +400,7 @@ impl ListOrdersRequest<'_> {
     /// exclusive with [`before_order_id`](Self::before_order_id) and
     /// [`after_order_id`](Self::after_order_id); setting this clears
     /// either cursor.
-    pub fn after(mut self, after: DateTime<Utc>) -> Self {
+    pub fn after(mut self, after: Timestamp) -> Self {
         self.after = Some(after);
         self.before_order_id = None;
         self.after_order_id = None;
@@ -411,7 +411,7 @@ impl ListOrdersRequest<'_> {
     /// exclusive with [`before_order_id`](Self::before_order_id) and
     /// [`after_order_id`](Self::after_order_id); setting this clears
     /// either cursor.
-    pub fn until(mut self, until: DateTime<Utc>) -> Self {
+    pub fn until(mut self, until: Timestamp) -> Self {
         self.until = Some(until);
         self.before_order_id = None;
         self.after_order_id = None;
@@ -983,16 +983,8 @@ mod tests {
         let client = paper_client();
         let request = client
             .list_orders()
-            .after(
-                DateTime::parse_from_rfc3339("2025-05-01T00:00:00Z")
-                    .unwrap()
-                    .with_timezone(&Utc),
-            )
-            .until(
-                DateTime::parse_from_rfc3339("2025-05-10T00:00:00Z")
-                    .unwrap()
-                    .with_timezone(&Utc),
-            )
+            .after("2025-05-01T00:00:00Z".parse::<Timestamp>().unwrap())
+            .until("2025-05-10T00:00:00Z".parse::<Timestamp>().unwrap())
             .before_order_id("11111111-1111-1111-1111-111111111111");
         let query = serde_urlencoded::to_string(&request).unwrap();
         assert!(
@@ -1016,11 +1008,7 @@ mod tests {
         let request = client
             .list_orders()
             .after_order_id("22222222-2222-2222-2222-222222222222")
-            .after(
-                DateTime::parse_from_rfc3339("2025-05-01T00:00:00Z")
-                    .unwrap()
-                    .with_timezone(&Utc),
-            );
+            .after("2025-05-01T00:00:00Z".parse::<Timestamp>().unwrap());
         let query = serde_urlencoded::to_string(&request).unwrap();
         assert!(
             query.contains("after="),

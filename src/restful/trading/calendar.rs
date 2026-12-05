@@ -1,5 +1,5 @@
 use crate::restful::TradingClient;
-use chrono::{NaiveDate, NaiveTime};
+use jiff::civil::{Date, Time};
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
 
@@ -8,39 +8,39 @@ use serde::{Deserialize, Serialize};
 #[non_exhaustive]
 pub struct MarketDay {
     /// Calendar date.
-    pub date: NaiveDate,
+    pub date: Date,
     /// Market open time (`HH:MM`).
     #[serde(deserialize_with = "deserialize_hhmm")]
-    pub open: NaiveTime,
+    pub open: Time,
     /// Market close time (`HH:MM`).
     #[serde(deserialize_with = "deserialize_hhmm")]
-    pub close: NaiveTime,
+    pub close: Time,
     /// Session (extended-hours) open time (`HHMM`).
     #[serde(default, deserialize_with = "deserialize_opt_hhmm_compact")]
-    pub session_open: Option<NaiveTime>,
+    pub session_open: Option<Time>,
     /// Session (extended-hours) close time (`HHMM`).
     #[serde(default, deserialize_with = "deserialize_opt_hhmm_compact")]
-    pub session_close: Option<NaiveTime>,
+    pub session_close: Option<Time>,
     /// Settlement date.
     #[serde(default)]
-    pub settlement_date: Option<NaiveDate>,
+    pub settlement_date: Option<Date>,
 }
 
-fn deserialize_hhmm<'de, D>(deserializer: D) -> Result<NaiveTime, D::Error>
+fn deserialize_hhmm<'de, D>(deserializer: D) -> Result<Time, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
     let raw = String::deserialize(deserializer)?;
-    NaiveTime::parse_from_str(&raw, "%H:%M").map_err(serde::de::Error::custom)
+    Time::strptime("%H:%M", &raw).map_err(serde::de::Error::custom)
 }
 
-fn deserialize_opt_hhmm_compact<'de, D>(deserializer: D) -> Result<Option<NaiveTime>, D::Error>
+fn deserialize_opt_hhmm_compact<'de, D>(deserializer: D) -> Result<Option<Time>, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
     let opt = Option::<String>::deserialize(deserializer)?;
     match opt {
-        Some(raw) => NaiveTime::parse_from_str(&raw, "%H%M")
+        Some(raw) => Time::strptime("%H%M", &raw)
             .map(Some)
             .map_err(serde::de::Error::custom),
         None => Ok(None),
@@ -65,22 +65,22 @@ pub struct CalendarRequest<'a> {
     #[serde(skip)]
     client: &'a TradingClient,
     #[serde(skip_serializing_if = "Option::is_none")]
-    start: Option<NaiveDate>,
+    start: Option<Date>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    end: Option<NaiveDate>,
+    end: Option<Date>,
     #[serde(skip_serializing_if = "Option::is_none")]
     date_type: Option<CalendarDateType>,
 }
 
 impl CalendarRequest<'_> {
     /// Filter calendar days starting from this date.
-    pub fn start(mut self, start: NaiveDate) -> Self {
+    pub fn start(mut self, start: Date) -> Self {
         self.start = Some(start);
         self
     }
 
     /// Filter calendar days up to this date.
-    pub fn end(mut self, end: NaiveDate) -> Self {
+    pub fn end(mut self, end: Date) -> Self {
         self.end = Some(end);
         self
     }
@@ -106,8 +106,8 @@ impl TradingClient {
     ///
     /// ```ignore
     /// let days = client.get_calendar()
-    ///     .start(NaiveDate::from_ymd_opt(2024, 1, 1).unwrap())
-    ///     .end(NaiveDate::from_ymd_opt(2024, 1, 31).unwrap())
+    ///     .start(jiff::civil::date(2024, 1, 1))
+    ///     .end(jiff::civil::date(2024, 1, 31))
     ///     .execute().await?;
     /// ```
     pub fn get_calendar(&self) -> CalendarRequest<'_> {
@@ -150,9 +150,9 @@ mod tests {
             "settlement_date": "2025-01-03"
         }"#;
         let day: MarketDay = serde_json::from_str(json).unwrap();
-        assert_eq!(day.open, NaiveTime::from_hms_opt(9, 30, 0).unwrap());
-        assert_eq!(day.session_open, NaiveTime::from_hms_opt(4, 0, 0));
-        assert_eq!(day.session_close, NaiveTime::from_hms_opt(20, 0, 0));
+        assert_eq!(day.open, jiff::civil::time(9, 30, 0, 0));
+        assert_eq!(day.session_open, Some(jiff::civil::time(4, 0, 0, 0)));
+        assert_eq!(day.session_close, Some(jiff::civil::time(20, 0, 0, 0)));
     }
 
     #[test]

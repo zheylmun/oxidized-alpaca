@@ -1,7 +1,7 @@
 //! Order domain types shared between the REST trading API and the
 //! streaming trade-updates feed.
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Deserializer, Serialize};
 
@@ -154,27 +154,27 @@ pub struct Order {
     /// Client-specified order ID.
     pub client_order_id: ClientOrderId,
     /// Timestamp when the order was created.
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
     /// Timestamp when the order was last updated.
-    pub updated_at: Option<DateTime<Utc>>,
+    pub updated_at: Option<Timestamp>,
     /// Timestamp when the order was submitted.
-    pub submitted_at: Option<DateTime<Utc>>,
+    pub submitted_at: Option<Timestamp>,
     /// Timestamp when the order was filled.
-    pub filled_at: Option<DateTime<Utc>>,
+    pub filled_at: Option<Timestamp>,
     /// Timestamp when the order expired.
-    pub expired_at: Option<DateTime<Utc>>,
+    pub expired_at: Option<Timestamp>,
     /// Timestamp when the order was canceled.
-    pub canceled_at: Option<DateTime<Utc>>,
+    pub canceled_at: Option<Timestamp>,
     /// Timestamp when cancellation of this order was requested.
     /// Populated on streaming trade-updates events; absent on REST responses.
     #[serde(default)]
-    pub cancel_requested_at: Option<DateTime<Utc>>,
+    pub cancel_requested_at: Option<Timestamp>,
     /// Timestamp when the order failed (e.g. rejection by the venue).
     #[serde(default)]
-    pub failed_at: Option<DateTime<Utc>>,
+    pub failed_at: Option<Timestamp>,
     /// Timestamp when the order was replaced by a successor order.
     #[serde(default)]
-    pub replaced_at: Option<DateTime<Utc>>,
+    pub replaced_at: Option<Timestamp>,
     /// ID of the order that replaced this one, if any.
     #[serde(default)]
     pub replaced_by: Option<OrderId>,

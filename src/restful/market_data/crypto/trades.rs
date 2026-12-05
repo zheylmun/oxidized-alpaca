@@ -1,5 +1,5 @@
 use crate::restful::{MarketDataClient, SortDirection};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
 
@@ -27,9 +27,9 @@ pub struct CryptoTradesRequest<'a> {
     loc: CryptoLocation,
     symbols: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    start: Option<DateTime<Utc>>,
+    start: Option<Timestamp>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    end: Option<DateTime<Utc>>,
+    end: Option<Timestamp>,
     /// Per-symbol cap applied client-side during pagination.
     #[serde(skip)]
     limit: Option<usize>,
@@ -41,12 +41,12 @@ pub struct CryptoTradesRequest<'a> {
 
 impl CryptoTradesRequest<'_> {
     /// Set the start time filter.
-    pub fn start(mut self, start: DateTime<Utc>) -> Self {
+    pub fn start(mut self, start: Timestamp) -> Self {
         self.start = Some(start);
         self
     }
     /// Set the end time filter.
-    pub fn end(mut self, end: DateTime<Utc>) -> Self {
+    pub fn end(mut self, end: Timestamp) -> Self {
         self.end = Some(end);
         self
     }
@@ -162,10 +162,8 @@ mod tests {
         MarketDataClient::new(AccountType::Paper).unwrap()
     }
 
-    fn sample_start() -> DateTime<Utc> {
-        DateTime::parse_from_rfc3339("2026-01-02T14:30:00Z")
-            .unwrap()
-            .with_timezone(&Utc)
+    fn sample_start() -> Timestamp {
+        "2026-01-02T14:30:00Z".parse::<Timestamp>().unwrap()
     }
 
     #[test]
