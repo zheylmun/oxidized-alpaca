@@ -53,9 +53,9 @@ wire_enum! {
         /// Option corporate action.
         OptionCorporateAction => "OPCA",
         /// Option exercise.
-        OptionExercise => "OPEXP",
+        OptionExercise => "OPEXC",
         /// Option expiration.
-        OptionExpiration => "OPXRC",
+        OptionExpiration => "OPEXP",
         /// Splits.
         Split => "SPLIT",
     }
@@ -332,8 +332,8 @@ mod tests {
             (ActivityType::Fee, "\"FEE\""),
             (ActivityType::OptionAssignment, "\"OPASN\""),
             (ActivityType::OptionCorporateAction, "\"OPCA\""),
-            (ActivityType::OptionExercise, "\"OPEXP\""),
-            (ActivityType::OptionExpiration, "\"OPXRC\""),
+            (ActivityType::OptionExercise, "\"OPEXC\""),
+            (ActivityType::OptionExpiration, "\"OPEXP\""),
             (ActivityType::Split, "\"SPLIT\""),
         ];
         for (variant, expected) in cases {
