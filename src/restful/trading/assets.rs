@@ -1,134 +1,85 @@
 use crate::AssetId;
 use crate::restful::{TradingClient, null_def_vec, string_as_optional_decimal};
+use crate::wire_enum::wire_enum;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
 pub use crate::asset::AssetClass;
 
-/// `Exchange` represents the exchange where the asset is traded.
-///
-/// Alpaca sends an empty string when no exchange applies, for example for
-/// options contracts; fields typed `Option<Exchange>` decode that as `None`.
-#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
-#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-#[non_exhaustive]
-pub enum Exchange {
-    /// American Stock Exchange
-    Amex,
-    /// Archipelago Exchange
-    Arca,
-    /// Amsterdam Small Cap Index Exchange
-    Ascx,
-    /// BATS (Better Alternative Trading System) Exchange
-    Bats,
-    /// New York Stock Exchange
-    Nyse,
-    /// NASDAQ Exchange
-    Nasdaq,
-    /// NYSE Arca
-    Nysearca,
-    /// Over-the-counter markets.
-    Otc,
-    /// Cryptocurrency exchange.
-    Crypto,
-    /// Texas Stock Exchange.
-    Txse,
-    /// Crypto exchange `ERSX`.
-    Ersx,
-    /// Crypto exchange `CRXL`.
-    Crxl,
-    /// Artificial exchange for index symbols such as SPX.
-    Index,
-    /// Kalshi, the venue for event contracts.
-    #[serde(rename = "kalshi")]
-    Kalshi,
-}
-
-/// `Status` represents whether an asset is active or inactive.
-#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-#[non_exhaustive]
-pub enum Status {
-    /// Asset is active and tradable.
-    Active,
-    /// Asset is inactive.
-    Inactive,
-}
-
-/// Optional attribute flag attached to an [`Asset`]. Unknown values from
-/// Alpaca are preserved verbatim under [`AssetAttribute::Other`].
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum AssetAttribute {
-    /// PTP no-exception trading enabled.
-    PtpNoException,
-    /// PTP with-exception trading enabled.
-    PtpWithException,
-    /// Asset is in IPO state.
-    Ipo,
-    /// Underlying has tradable options.
-    HasOptions,
-    /// Options late-close window is supported.
-    OptionsLateClose,
-    /// Fractional shares supported in extended hours.
-    FractionalEhEnabled,
-    /// Any attribute not modeled above; the raw string from the API.
-    Other(String),
-}
-
-impl AssetAttribute {
-    /// Wire string for this attribute. Used to encode the
-    /// `?attributes=` query parameter.
-    #[must_use]
-    pub fn as_str(&self) -> &str {
-        match self {
-            Self::PtpNoException => "ptp_no_exception",
-            Self::PtpWithException => "ptp_with_exception",
-            Self::Ipo => "ipo",
-            Self::HasOptions => "has_options",
-            Self::OptionsLateClose => "options_late_close",
-            Self::FractionalEhEnabled => "fractional_eh_enabled",
-            Self::Other(raw) => raw,
-        }
+wire_enum! {
+    /// `Exchange` represents the exchange where the asset is traded.
+    ///
+    /// Alpaca sends an empty string when no exchange applies, for example for
+    /// options contracts; fields typed `Option<Exchange>` decode that as `None`.
+    pub enum Exchange {
+        /// American Stock Exchange
+        Amex => "AMEX",
+        /// Archipelago Exchange
+        Arca => "ARCA",
+        /// Crypto perpetuals venue.
+        Ascx => "ASCX",
+        /// BATS (Better Alternative Trading System) Exchange
+        Bats => "BATS",
+        /// New York Stock Exchange
+        Nyse => "NYSE",
+        /// NASDAQ Exchange
+        Nasdaq => "NASDAQ",
+        /// NYSE Arca
+        Nysearca => "NYSEARCA",
+        /// Over-the-counter markets.
+        Otc => "OTC",
+        /// Cryptocurrency exchange.
+        Crypto => "CRYPTO",
+        /// Texas Stock Exchange.
+        Txse => "TXSE",
+        /// A crypto exchange Alpaca lists but does not describe.
+        Ersx => "ERSX",
+        /// A crypto exchange Alpaca lists but does not describe.
+        Crxl => "CRXL",
+        /// Artificial exchange for index symbols such as SPX.
+        Index => "INDEX",
+        /// Kalshi, the venue for event contracts.
+        Kalshi => "kalshi",
     }
 }
 
-impl serde::Serialize for AssetAttribute {
-    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_str(self.as_str())
+wire_enum! {
+    /// `Status` represents whether an asset is active or inactive.
+    pub enum Status {
+        /// Asset is active and tradable.
+        Active => "active",
+        /// Asset is inactive.
+        Inactive => "inactive",
     }
 }
 
-impl<'de> serde::Deserialize<'de> for AssetAttribute {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let raw = String::deserialize(deserializer)?;
-        Ok(match raw.as_str() {
-            "ptp_no_exception" => Self::PtpNoException,
-            "ptp_with_exception" => Self::PtpWithException,
-            "ipo" => Self::Ipo,
-            "has_options" => Self::HasOptions,
-            "options_late_close" => Self::OptionsLateClose,
-            "fractional_eh_enabled" => Self::FractionalEhEnabled,
-            _ => Self::Other(raw),
-        })
+wire_enum! {
+    /// Optional attribute flag attached to an [`Asset`].
+    pub enum AssetAttribute {
+        /// PTP no-exception trading enabled.
+        PtpNoException => "ptp_no_exception",
+        /// PTP with-exception trading enabled.
+        PtpWithException => "ptp_with_exception",
+        /// Asset is in IPO state.
+        Ipo => "ipo",
+        /// Underlying has tradable options.
+        HasOptions => "has_options",
+        /// Options late-close window is supported.
+        OptionsLateClose => "options_late_close",
+        /// Fractional shares supported in extended hours.
+        FractionalEhEnabled => "fractional_eh_enabled",
     }
 }
 
-impl std::fmt::Display for AssetAttribute {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(self.as_str())
+wire_enum! {
+    decode_only:
+    /// Borrowing status for a US equity asset.
+    pub enum BorrowStatus {
+        /// The asset is easy to borrow for shorting.
+        EasyToBorrow => "easy_to_borrow",
+        /// The asset is hard to borrow for shorting.
+        HardToBorrow => "hard_to_borrow",
     }
-}
-
-/// Borrowing status for a US equity asset.
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-#[non_exhaustive]
-pub enum BorrowStatus {
-    /// The asset is easy to borrow for shorting.
-    EasyToBorrow,
-    /// The asset is hard to borrow for shorting.
-    HardToBorrow,
 }
 
 /// An asset as returned by the Alpaca API.
@@ -323,7 +274,10 @@ mod tests {
     #[test]
     fn asset_attribute_unknown_falls_back_to_other() {
         let parsed: AssetAttribute = serde_json::from_str("\"future_flag\"").unwrap();
-        assert_eq!(parsed, AssetAttribute::Other("future_flag".to_string()));
+        assert_eq!(
+            parsed,
+            AssetAttribute::Other(crate::Unrecognized::new("future_flag"))
+        );
         assert_eq!(serde_json::to_string(&parsed).unwrap(), "\"future_flag\"");
     }
 
@@ -349,7 +303,7 @@ mod tests {
             vec![
                 AssetAttribute::HasOptions,
                 AssetAttribute::FractionalEhEnabled,
-                AssetAttribute::Other("future_flag".to_string()),
+                AssetAttribute::Other(crate::Unrecognized::new("future_flag")),
             ]
         );
     }

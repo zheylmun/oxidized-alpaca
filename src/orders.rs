@@ -3,9 +3,10 @@
 
 use jiff::Timestamp;
 use rust_decimal::Decimal;
-use serde::{Deserialize, Deserializer, Serialize};
+use serde::{Deserialize, Deserializer};
 
 use crate::serde_helpers::{null_def_vec, string_as_decimal, string_as_optional_decimal};
+use crate::wire_enum::wire_enum;
 use crate::{AssetClass, AssetId, ClientOrderId, OrderId};
 
 pub(crate) fn empty_string_as_none_order_class<'de, D>(
@@ -23,131 +24,126 @@ where
     }
 }
 
-/// Side determines whether an order is a buy or sell order
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
-#[non_exhaustive]
-pub enum Side {
-    /// Buy order.
-    Buy,
-    /// Sell order.
-    Sell,
+wire_enum! {
+    /// Side determines whether an order is a buy or sell order.
+    pub enum Side {
+        /// Buy order.
+        Buy => "buy",
+        /// Sell order.
+        Sell => "sell",
+    }
 }
 
-/// Order type determines how an order should be executed
-#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-#[non_exhaustive]
-pub enum OrderType {
-    /// Market order executed at current price.
-    Market,
-    /// Limit order executed at specified price or better.
-    Limit,
-    /// Stop order triggered at a specified price.
-    Stop,
-    /// Stop limit order combining stop and limit prices.
-    StopLimit,
-    /// Trailing stop order with a dynamic stop price.
-    TrailingStop,
+wire_enum! {
+    /// Order type determines how an order should be executed.
+    pub enum OrderType {
+        /// Market order executed at current price.
+        Market => "market",
+        /// Limit order executed at specified price or better.
+        Limit => "limit",
+        /// Stop order triggered at a specified price.
+        Stop => "stop",
+        /// Stop limit order combining stop and limit prices.
+        StopLimit => "stop_limit",
+        /// Trailing stop order with a dynamic stop price.
+        TrailingStop => "trailing_stop",
+    }
 }
 
-/// Time in force determines how long an order should remain active
-#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
-#[non_exhaustive]
-pub enum TimeInForce {
-    /// Valid for the trading day only.
-    Day,
-    /// Good until canceled.
-    Gtc,
-    /// Market on Open / Limit on Open.
-    Opg,
-    /// Market on Close / Limit on Close.
-    Cls,
-    /// Immediate or Cancel.
-    Ioc,
-    /// Fill or Kill.
-    Fok,
-    /// Good till date. Event contracts only.
-    Gtd,
+wire_enum! {
+    /// Time in force determines how long an order should remain active.
+    pub enum TimeInForce {
+        /// Valid for the trading day only.
+        Day => "day",
+        /// Good until canceled.
+        Gtc => "gtc",
+        /// Market on Open / Limit on Open.
+        Opg => "opg",
+        /// Market on Close / Limit on Close.
+        Cls => "cls",
+        /// Immediate or Cancel.
+        Ioc => "ioc",
+        /// Fill or Kill.
+        Fok => "fok",
+        /// Good till date. Event contracts only.
+        Gtd => "gtd",
+    }
 }
 
-/// Order class for advanced order types.
-#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
-#[non_exhaustive]
-pub enum OrderClass {
-    /// Simple single-leg order.
-    Simple,
-    /// Bracket order with take profit and stop loss.
-    Bracket,
-    /// One-cancels-other order.
-    Oco,
-    /// One-triggers-other order.
-    Oto,
-    /// Multi-leg options order (2–4 option legs).
-    Mleg,
+wire_enum! {
+    /// Order class for advanced order types.
+    pub enum OrderClass {
+        /// Simple single-leg order.
+        Simple => "simple",
+        /// Bracket order with take profit and stop loss.
+        Bracket => "bracket",
+        /// One-cancels-other order.
+        Oco => "oco",
+        /// One-triggers-other order.
+        Oto => "oto",
+        /// Multi-leg options order (2–4 option legs).
+        Mleg => "mleg",
+    }
 }
 
-/// Per-leg position-intent for multi-leg options orders. Also reported on
-/// individual `Order` responses so callers can tell whether each fill is
-/// opening or closing a position.
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-#[non_exhaustive]
-pub enum PositionIntent {
-    /// Open a long position by buying.
-    BuyToOpen,
-    /// Close a short position by buying.
-    BuyToClose,
-    /// Open a short position by selling.
-    SellToOpen,
-    /// Close a long position by selling.
-    SellToClose,
+wire_enum! {
+    /// Per-leg position-intent for multi-leg options orders. Also reported on
+    /// individual [`Order`] responses so callers can tell whether each fill is
+    /// opening or closing a position.
+    pub enum PositionIntent {
+        /// Open a long position by buying.
+        BuyToOpen => "buy_to_open",
+        /// Close a short position by buying.
+        BuyToClose => "buy_to_close",
+        /// Open a short position by selling.
+        SellToOpen => "sell_to_open",
+        /// Close a long position by selling.
+        SellToClose => "sell_to_close",
+    }
 }
 
-/// Status of an order.
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-#[non_exhaustive]
-pub enum OrderStatus {
-    /// Order has been received and is new.
-    New,
-    /// Order has been partially filled.
-    PartiallyFilled,
-    /// Order has been completely filled.
-    Filled,
-    /// Order is done for the day.
-    DoneForDay,
-    /// Order has been canceled.
-    Canceled,
-    /// Order has expired.
-    Expired,
-    /// Order has been replaced.
-    Replaced,
-    /// Order cancellation is pending.
-    PendingCancel,
-    /// Order replacement is pending.
-    PendingReplace,
-    /// New order is pending acceptance.
-    PendingNew,
-    /// Order is waiting for review; once approved it can move to accepted,
-    /// new, or a fill state. Rare.
-    PendingReview,
-    /// Order has been accepted.
-    Accepted,
-    /// Order has been accepted for bidding.
-    AcceptedForBidding,
-    /// Order has been stopped.
-    Stopped,
-    /// Order has been rejected.
-    Rejected,
-    /// Order has been suspended.
-    Suspended,
-    /// Order has been calculated.
-    Calculated,
-    /// Order is held.
-    Held,
+wire_enum! {
+    decode_only:
+    /// Status of an order.
+    pub enum OrderStatus {
+        /// Order has been received and is new.
+        New => "new",
+        /// Order has been partially filled.
+        PartiallyFilled => "partially_filled",
+        /// Order has been completely filled.
+        Filled => "filled",
+        /// Order is done for the day.
+        DoneForDay => "done_for_day",
+        /// Order has been canceled.
+        Canceled => "canceled",
+        /// Order has expired.
+        Expired => "expired",
+        /// Order has been replaced.
+        Replaced => "replaced",
+        /// Order cancellation is pending.
+        PendingCancel => "pending_cancel",
+        /// Order replacement is pending.
+        PendingReplace => "pending_replace",
+        /// New order is pending acceptance.
+        PendingNew => "pending_new",
+        /// Order is waiting for review; once approved it can move to accepted,
+        /// new, or a fill state. Rare.
+        PendingReview => "pending_review",
+        /// Order has been accepted.
+        Accepted => "accepted",
+        /// Order has been accepted for bidding.
+        AcceptedForBidding => "accepted_for_bidding",
+        /// Order has been stopped.
+        Stopped => "stopped",
+        /// Order has been rejected.
+        Rejected => "rejected",
+        /// Order has been suspended.
+        Suspended => "suspended",
+        /// Order has been calculated.
+        Calculated => "calculated",
+        /// Order is held.
+        Held => "held",
+    }
 }
 
 /// An order as returned by the Alpaca API.

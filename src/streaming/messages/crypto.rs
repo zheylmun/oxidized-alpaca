@@ -253,6 +253,11 @@ pub enum CryptoStreamMessage {
     /// Orderbook update.
     #[serde(rename = "o")]
     Orderbook(CryptoOrderbookEvent),
+    /// A message type this version of the crate does not know. Its payload
+    /// is skipped; see [unknown message types](super#unknown-message-types)
+    /// for the payloads that cannot be.
+    #[serde(other)]
+    Unknown,
 }
 
 impl CryptoStreamMessage {

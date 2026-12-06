@@ -1,4 +1,5 @@
 use crate::restful::{TradingClient, string_as_decimal, trading::assets::Exchange};
+use crate::wire_enum::wire_enum;
 use crate::{AssetClass, AssetId};
 use reqwest::Method;
 use rust_decimal::Decimal;
@@ -24,15 +25,15 @@ pub struct ClosePositionStatus {
     pub body: Option<serde_json::Value>,
 }
 
-/// Side of a position.
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-#[non_exhaustive]
-pub enum PositionSide {
-    /// Long position.
-    Long,
-    /// Short position.
-    Short,
+wire_enum! {
+    decode_only:
+    /// Side of a position.
+    pub enum PositionSide {
+        /// Long position.
+        Long => "long",
+        /// Short position.
+        Short => "short",
+    }
 }
 
 /// An open position as returned by the Alpaca API.

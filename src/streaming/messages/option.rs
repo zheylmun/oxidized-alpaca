@@ -135,6 +135,11 @@ pub enum OptionStreamMessage {
     /// Quote update.
     #[serde(rename = "q")]
     Quote(OptionQuoteEvent),
+    /// A message type this version of the crate does not know. Its payload
+    /// is skipped; see [unknown message types](super#unknown-message-types)
+    /// for the payloads that cannot be.
+    #[serde(other)]
+    Unknown,
 }
 
 impl OptionStreamMessage {
@@ -156,6 +161,23 @@ impl OptionStreamMessage {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unknown_message_type_does_not_fail_a_msgpack_batch() {
+        #[derive(serde::Serialize)]
+        struct NewKind {
+            #[serde(rename = "T")]
+            kind: &'static str,
+            extra: Vec<u8>,
+        }
+        let bytes = rmp_serde::to_vec_named(&(NewKind {
+            kind: "greeks",
+            extra: vec![1, 2],
+        },))
+        .unwrap();
+        let (decoded,): (OptionStreamMessage,) = rmp_serde::from_slice(&bytes).unwrap();
+        assert!(matches!(decoded, OptionStreamMessage::Unknown));
+    }
 
     #[test]
     fn round_trips_trade_via_msgpack() {

@@ -1,45 +1,43 @@
 use crate::restful::{
     TradingClient, decimal_as_string, optional_decimal_as_string, string_as_decimal,
 };
+use crate::wire_enum::wire_enum;
 use reqwest::Method;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
-/// DTBP (Day Trading Buying Power) check setting.
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
-#[non_exhaustive]
-pub enum DtbpCheck {
-    /// Check on both entry and exit.
-    Both,
-    /// Check on entry only.
-    Entry,
-    /// Check on exit only.
-    Exit,
+wire_enum! {
+    /// DTBP (Day Trading Buying Power) check setting.
+    pub enum DtbpCheck {
+        /// Check on both entry and exit.
+        Both => "both",
+        /// Check on entry only.
+        Entry => "entry",
+        /// Check on exit only.
+        Exit => "exit",
+    }
 }
 
-/// Pattern day trader check setting.
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
-#[non_exhaustive]
-pub enum PdtCheck {
-    /// Check on both entry and exit.
-    Both,
-    /// Check on entry only.
-    Entry,
-    /// Check on exit only.
-    Exit,
+wire_enum! {
+    /// Pattern day trader check setting.
+    pub enum PdtCheck {
+        /// Check on both entry and exit.
+        Both => "both",
+        /// Check on entry only.
+        Entry => "entry",
+        /// Check on exit only.
+        Exit => "exit",
+    }
 }
 
-/// Trade confirmation email setting.
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
-#[non_exhaustive]
-pub enum TradeConfirmEmail {
-    /// Send confirmation emails for all trades.
-    All,
-    /// Do not send confirmation emails.
-    None,
+wire_enum! {
+    /// Trade confirmation email setting.
+    pub enum TradeConfirmEmail {
+        /// Send confirmation emails for all trades.
+        All => "all",
+        /// Do not send confirmation emails.
+        None => "none",
+    }
 }
 
 /// Account configuration settings.

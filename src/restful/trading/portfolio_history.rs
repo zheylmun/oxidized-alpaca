@@ -1,4 +1,5 @@
 use crate::restful::{TradingClient, unix_seconds_vec_as_timestamps};
+use crate::wire_enum::wire_enum;
 use jiff::Timestamp;
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
@@ -58,25 +59,20 @@ pub enum HistoryPeriod {
     OneYear,
 }
 
-/// Sample resolution for portfolio history data points.
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum HistoryTimeFrame {
-    /// One-minute samples.
-    #[serde(rename = "1Min")]
-    OneMinute,
-    /// Five-minute samples.
-    #[serde(rename = "5Min")]
-    FiveMinutes,
-    /// Fifteen-minute samples.
-    #[serde(rename = "15Min")]
-    FifteenMinutes,
-    /// One-hour samples.
-    #[serde(rename = "1H")]
-    OneHour,
-    /// One-day samples.
-    #[serde(rename = "1D")]
-    OneDay,
+wire_enum! {
+    /// Sample resolution for portfolio history data points.
+    pub enum HistoryTimeFrame {
+        /// One-minute samples.
+        OneMinute => "1Min",
+        /// Five-minute samples.
+        FiveMinutes => "5Min",
+        /// Fifteen-minute samples.
+        FifteenMinutes => "15Min",
+        /// One-hour samples.
+        OneHour => "1H",
+        /// One-day samples.
+        OneDay => "1D",
+    }
 }
 
 /// Intraday reporting window for portfolio history.

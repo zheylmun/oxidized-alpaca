@@ -1,56 +1,34 @@
 //! Asset domain types shared between the REST trading / market-data APIs
 //! and the streaming trade-updates feed.
 
-use serde::{Deserialize, Serialize};
+use crate::wire_enum::wire_enum;
 
-/// `AssetClass` represents the category to which the asset belongs to.
-/// It serves to identify the nature of the financial instrument.
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "snake_case")]
-#[non_exhaustive]
-pub enum AssetClass {
-    /// US equity securities.
-    UsEquity,
-    /// US options contracts.
-    UsOption,
-    /// Cryptocurrency.
-    Crypto,
-    /// Cryptocurrency perpetual futures.
-    CryptoPerp,
-    /// Treasury securities (`treasury`).
-    Treasury,
-    /// Prediction-market event contracts (paper trading only).
-    EventContract,
-    /// Asset class `corporate`, not yet described by Alpaca.
-    Corporate,
-    /// Asset class `global_equity`, not yet described by Alpaca.
-    GlobalEquity,
-    /// Index symbols such as SPX.
-    UsIndex,
-    /// Asset class `us_equity_chain`, not yet described by Alpaca.
-    UsEquityChain,
-    /// IPO indications of interest and orders.
-    Ipo,
-}
-
-impl AssetClass {
-    /// Wire value as sent to / received from the Alpaca API. Matches the
-    /// `snake_case` serde serialization and is the single source of truth
-    /// for hand-built query strings (e.g. comma-joined filter lists).
-    pub(crate) fn as_wire(self) -> &'static str {
-        match self {
-            AssetClass::UsEquity => "us_equity",
-            AssetClass::UsOption => "us_option",
-            AssetClass::Crypto => "crypto",
-            AssetClass::CryptoPerp => "crypto_perp",
-            AssetClass::Treasury => "treasury",
-            AssetClass::EventContract => "event_contract",
-            AssetClass::Corporate => "corporate",
-            AssetClass::GlobalEquity => "global_equity",
-            AssetClass::UsIndex => "us_index",
-            AssetClass::UsEquityChain => "us_equity_chain",
-            AssetClass::Ipo => "ipo",
-        }
+wire_enum! {
+    /// `AssetClass` represents the category to which the asset belongs to.
+    /// It serves to identify the nature of the financial instrument.
+    pub enum AssetClass {
+        /// US equity securities.
+        UsEquity => "us_equity",
+        /// US options contracts.
+        UsOption => "us_option",
+        /// Cryptocurrency.
+        Crypto => "crypto",
+        /// Cryptocurrency perpetual futures.
+        CryptoPerp => "crypto_perp",
+        /// Treasury securities.
+        Treasury => "treasury",
+        /// Prediction-market event contracts (paper trading only).
+        EventContract => "event_contract",
+        /// An asset class Alpaca lists but does not yet describe.
+        Corporate => "corporate",
+        /// An asset class Alpaca lists but does not yet describe.
+        GlobalEquity => "global_equity",
+        /// Index symbols such as SPX.
+        UsIndex => "us_index",
+        /// An asset class Alpaca lists but does not yet describe.
+        UsEquityChain => "us_equity_chain",
+        /// IPO indications of interest and orders.
+        Ipo => "ipo",
     }
 }
 
@@ -77,17 +55,6 @@ mod tests {
         for (wire, expected) in ALL {
             let parsed: AssetClass = serde_json::from_str(&format!("\"{wire}\"")).unwrap();
             assert_eq!(parsed, expected, "{wire}");
-        }
-    }
-
-    #[test]
-    fn asset_class_as_wire_matches_serde() {
-        for (wire, class) in ALL {
-            assert_eq!(class.as_wire(), wire);
-            assert_eq!(
-                serde_json::to_string(&class).unwrap(),
-                format!("\"{wire}\"")
-            );
         }
     }
 }
