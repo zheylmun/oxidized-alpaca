@@ -30,10 +30,10 @@ wire_enum! {
         Trans => "TRANS",
         /// Miscellaneous.
         Misc => "MISC",
-        /// ACATS in.
-        AcatsIn => "ACATC",
-        /// ACATS out.
-        AcatsOut => "ACATS",
+        /// ACATS transfer of cash, in or out.
+        AcatsCash => "ACATC",
+        /// ACATS transfer of securities, in or out.
+        AcatsSecurities => "ACATS",
         /// Cash deposits.
         CashDeposit => "CSD",
         /// Cash withdrawals.
@@ -321,8 +321,8 @@ mod tests {
             (ActivityType::Fill, "\"FILL\""),
             (ActivityType::Trans, "\"TRANS\""),
             (ActivityType::Misc, "\"MISC\""),
-            (ActivityType::AcatsIn, "\"ACATC\""),
-            (ActivityType::AcatsOut, "\"ACATS\""),
+            (ActivityType::AcatsCash, "\"ACATC\""),
+            (ActivityType::AcatsSecurities, "\"ACATS\""),
             (ActivityType::CashDeposit, "\"CSD\""),
             (ActivityType::CashWithdrawal, "\"CSW\""),
             (ActivityType::Dividend, "\"DIV\""),
