@@ -68,6 +68,11 @@ wire_enum! {
         OptionsLateClose => "options_late_close",
         /// Fractional shares supported in extended hours.
         FractionalEhEnabled => "fractional_eh_enabled",
+        /// Eligible for overnight (24x5) trading in supported venues.
+        OvernightTradable => "overnight_tradable",
+        /// Eligible for overnight trading, but currently halted for overnight
+        /// sessions.
+        OvernightHalted => "overnight_halted",
     }
 }
 
@@ -263,6 +268,8 @@ mod tests {
                 AssetAttribute::FractionalEhEnabled,
                 "\"fractional_eh_enabled\"",
             ),
+            (AssetAttribute::OvernightTradable, "\"overnight_tradable\""),
+            (AssetAttribute::OvernightHalted, "\"overnight_halted\""),
         ];
         for (variant, expected) in cases {
             assert_eq!(serde_json::to_string(&variant).unwrap(), expected);
