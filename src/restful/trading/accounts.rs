@@ -41,15 +41,6 @@ wire_enum! {
     }
 }
 
-wire_enum! {
-    decode_only:
-    /// Account base currency. Alpaca currently denominates every account in USD.
-    pub enum Currency {
-        /// US dollars.
-        USD => "USD",
-    }
-}
-
 /// `AccountDetails` is returned by the Alpaca API when requesting account information
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[non_exhaustive]
@@ -60,8 +51,8 @@ pub struct AccountDetails {
     pub account_number: String,
     /// Current status of the account
     pub status: AccountStatus,
-    /// Default currency for account
-    pub currency: Currency,
+    /// Default currency for the account, as an ISO 4217 code such as `USD`.
+    pub currency: String,
     /// Account cash balance
     #[serde(deserialize_with = "string_as_decimal")]
     pub cash: Decimal,

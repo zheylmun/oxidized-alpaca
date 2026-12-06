@@ -281,7 +281,7 @@ mod tests {
             use crate::restful::trading::{
                 account_activities::{ActivitySide, ActivityStatus, ActivityType, FillType},
                 account_configurations::{DtbpCheck, PdtCheck, TradeConfirmEmail},
-                accounts::{AccountStatus, Currency},
+                accounts::AccountStatus,
                 assets::{AssetAttribute, BorrowStatus, Exchange, Status},
                 options_contracts::{ContractStatus, OptionStyle, OptionType},
                 portfolio_history::HistoryTimeFrame,
@@ -297,7 +297,6 @@ mod tests {
                 PdtCheck,
                 TradeConfirmEmail,
                 AccountStatus,
-                Currency,
                 AssetAttribute,
                 BorrowStatus,
                 Exchange,
