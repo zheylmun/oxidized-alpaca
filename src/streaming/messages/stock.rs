@@ -2,6 +2,7 @@ use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 
 use crate::streaming::wire::StreamError;
+use crate::wire_enum::wire_enum;
 
 /// Subscriptions for the stock streaming feed.
 ///
@@ -269,16 +270,14 @@ pub struct StockTradeCorrection {
     pub tape: Option<String>,
 }
 
-/// Whether a previously reported trade was cancelled or erroneously reported.
-#[derive(Clone, Debug, Deserialize, Serialize, Eq, PartialEq)]
-#[non_exhaustive]
-pub enum TradeCancelAction {
-    /// The trade was cancelled.
-    #[serde(rename = "C")]
-    Cancel,
-    /// The trade was reported in error.
-    #[serde(rename = "E")]
-    Error,
+wire_enum! {
+    /// Whether a previously reported trade was cancelled or erroneously reported.
+    pub enum TradeCancelAction {
+        /// The trade was cancelled.
+        Cancel => "C",
+        /// The trade was reported in error.
+        Error => "E",
+    }
 }
 
 /// Notification that a previously reported trade was cancelled or erroneous.
@@ -427,6 +426,11 @@ pub enum StockStreamMessage {
     /// Order imbalance.
     #[serde(rename = "i")]
     Imbalance(StockImbalance),
+    /// A message type this version of the crate does not know. Its payload
+    /// is skipped; see [unknown message types](super#unknown-message-types)
+    /// for the payloads that cannot be.
+    #[serde(other)]
+    Unknown,
 }
 
 impl StockStreamMessage {
@@ -448,6 +452,30 @@ impl StockStreamMessage {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unknown_message_type_does_not_fail_the_batch() {
+        let json = r#"[
+            {"T":"q_v2","S":"AAPL","whatever":{"nested":[1,2,3]}},
+            {"T":"t","S":"AAPL","i":1,"x":"V","p":190.5,"s":10,"t":"2026-12-04T15:30:00Z","c":["@"],"z":"C"}
+        ]"#;
+        let batch: Vec<StockStreamMessage> = serde_json::from_str(json).unwrap();
+        assert!(matches!(batch[0], StockStreamMessage::Unknown));
+        assert!(matches!(batch[1], StockStreamMessage::Trade(_)));
+    }
+
+    #[test]
+    fn unknown_message_the_buffer_cannot_hold_fails_the_batch() {
+        let deep = format!("{}{}", "[".repeat(200), "]".repeat(200));
+        for value in ["1e400", r#""\ud800""#, deep.as_str()] {
+            let json = format!(r#"[{{"T":"zz","v":{value}}},{{"T":"success","msg":"connected"}}]"#);
+            assert!(
+                serde_json::from_str::<Vec<StockStreamMessage>>(&json).is_err(),
+                "{}",
+                &value[..value.len().min(12)]
+            );
+        }
+    }
 
     #[test]
     fn deserializes_minute_bar() {

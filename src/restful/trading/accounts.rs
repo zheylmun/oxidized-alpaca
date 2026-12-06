@@ -1,56 +1,44 @@
 use crate::AccountId;
 use crate::restful::{TradingClient, string_as_decimal, string_as_optional_decimal};
+use crate::wire_enum::wire_enum;
 use jiff::{Timestamp, civil::Date};
 use reqwest::Method;
 use rust_decimal::Decimal;
 use serde::Deserialize;
 
-/// `AccountStatus` represents the current status of an Alpaca account
-#[derive(Clone, Debug, Deserialize, PartialEq)]
-#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
-#[non_exhaustive]
-pub enum AccountStatus {
-    /// The account is onboarding.
-    Onboarding,
-    /// The account application submission failed for some reason.
-    SubmissionFailed,
-    /// The account has been submitted for review.
-    Submitted,
-    /// The account information is being updated.
-    #[serde(rename = "ACCOUNT_UPDATED")]
-    Updated,
-    /// The final account approval is pending.
-    ApprovalPending,
-    /// The account is active and ready for trading.
-    Active,
-    /// The account application has been rejected.
-    Rejected,
-    /// Account status `INACTIVE`.
-    Inactive,
-    /// Account status `PAPER_ONLY`.
-    PaperOnly,
-    /// Account status `APPROVED`.
-    Approved,
-    /// Account status `ACCOUNT_CLOSED`.
-    AccountClosed,
-    /// Account status `ACCOUNT_CLOSED_PENDING`.
-    AccountClosedPending,
-    /// Account status `ACTION_REQUIRED`.
-    ActionRequired,
-    /// Account status `LIMITED`.
-    Limited,
-}
-
-/// Account base currency.
-///
-/// Alpaca currently denominates every account in USD; the enum is
-/// `#[non_exhaustive]` so additional currencies can be added without a
-/// breaking release if Alpaca starts offering them.
-#[derive(Clone, Debug, Deserialize, PartialEq)]
-#[non_exhaustive]
-pub enum Currency {
-    /// US dollars.
-    USD,
+wire_enum! {
+    decode_only:
+    /// `AccountStatus` represents the current status of an Alpaca account.
+    pub enum AccountStatus {
+        /// The account is onboarding.
+        Onboarding => "ONBOARDING",
+        /// The account application submission failed for some reason.
+        SubmissionFailed => "SUBMISSION_FAILED",
+        /// The account has been submitted for review.
+        Submitted => "SUBMITTED",
+        /// The account information is being updated.
+        Updated => "ACCOUNT_UPDATED",
+        /// The final account approval is pending.
+        ApprovalPending => "APPROVAL_PENDING",
+        /// The account is active and ready for trading.
+        Active => "ACTIVE",
+        /// The account application has been rejected.
+        Rejected => "REJECTED",
+        /// An account status Alpaca lists but does not describe.
+        Inactive => "INACTIVE",
+        /// An account status Alpaca lists but does not describe.
+        PaperOnly => "PAPER_ONLY",
+        /// An account status Alpaca lists but does not describe.
+        Approved => "APPROVED",
+        /// An account status Alpaca lists but does not describe.
+        AccountClosed => "ACCOUNT_CLOSED",
+        /// An account status Alpaca lists but does not describe.
+        AccountClosedPending => "ACCOUNT_CLOSED_PENDING",
+        /// An account status Alpaca lists but does not describe.
+        ActionRequired => "ACTION_REQUIRED",
+        /// An account status Alpaca lists but does not describe.
+        Limited => "LIMITED",
+    }
 }
 
 /// `AccountDetails` is returned by the Alpaca API when requesting account information
@@ -63,8 +51,8 @@ pub struct AccountDetails {
     pub account_number: String,
     /// Current status of the account
     pub status: AccountStatus,
-    /// Default currency for account
-    pub currency: Currency,
+    /// Default currency for the account, as an ISO 4217 code such as `USD`.
+    pub currency: String,
     /// Account cash balance
     #[serde(deserialize_with = "string_as_decimal")]
     pub cash: Decimal,

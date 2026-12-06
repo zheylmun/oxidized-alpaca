@@ -53,6 +53,8 @@ pub use ids::{
 /// trade-updates feed.
 pub mod orders;
 mod serde_helpers;
+mod wire_enum;
+pub use wire_enum::Unrecognized;
 
 /// RESTful API client and endpoint types.
 #[cfg(feature = "restful")]

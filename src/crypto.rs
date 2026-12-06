@@ -1,21 +1,19 @@
 //! Crypto domain types shared between the REST market data API and the
 //! streaming crypto feed.
 
-use serde::{Deserialize, Serialize};
+use crate::wire_enum::wire_enum;
 
-/// Side that initiated a crypto trade.
-///
-/// Alpaca encodes this as the single-character `tks` field on both the
-/// REST and streaming trade payloads.
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, Eq, PartialEq)]
-#[non_exhaustive]
-pub enum CryptoTakerSide {
-    /// Buyer was the taker.
-    #[serde(rename = "B")]
-    Buyer,
-    /// Seller was the taker.
-    #[serde(rename = "S")]
-    Seller,
+wire_enum! {
+    /// Side that initiated a crypto trade.
+    ///
+    /// Alpaca encodes this as the single-character `tks` field on both the
+    /// REST and streaming trade payloads.
+    pub enum CryptoTakerSide {
+        /// Buyer was the taker.
+        Buyer => "B",
+        /// Seller was the taker.
+        Seller => "S",
+    }
 }
 
 #[cfg(test)]

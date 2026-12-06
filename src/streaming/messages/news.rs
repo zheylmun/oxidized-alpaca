@@ -79,6 +79,11 @@ pub enum NewsStreamMessage {
     /// A news article.
     #[serde(rename = "n")]
     News(NewsArticleEvent),
+    /// A message type this version of the crate does not know. Its payload
+    /// is skipped; see [unknown message types](super#unknown-message-types)
+    /// for the payloads that cannot be.
+    #[serde(other)]
+    Unknown,
 }
 
 impl NewsStreamMessage {

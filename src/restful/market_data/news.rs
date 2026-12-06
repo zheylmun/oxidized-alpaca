@@ -1,4 +1,5 @@
 use crate::restful::{MarketDataClient, SortDirection, null_def_vec};
+use crate::wire_enum::wire_enum;
 use jiff::Timestamp;
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
@@ -37,30 +38,16 @@ pub struct NewsArticle {
     pub images: Vec<NewsImage>,
 }
 
-/// Size variant of a [`NewsImage`]. Unknown size descriptors are preserved
-/// verbatim under [`NewsImageSize::Other`].
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum NewsImageSize {
-    /// Thumbnail-resolution image.
-    Thumb,
-    /// Small-resolution image.
-    Small,
-    /// Large-resolution image.
-    Large,
-    /// Any size descriptor not modeled above; the raw value from the API.
-    Other(String),
-}
-
-impl<'de> serde::Deserialize<'de> for NewsImageSize {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let raw = String::deserialize(deserializer)?;
-        Ok(match raw.as_str() {
-            "thumb" => Self::Thumb,
-            "small" => Self::Small,
-            "large" => Self::Large,
-            _ => Self::Other(raw),
-        })
+wire_enum! {
+    decode_only:
+    /// Size variant of a [`NewsImage`].
+    pub enum NewsImageSize {
+        /// Thumbnail-resolution image.
+        Thumb => "thumb",
+        /// Small-resolution image.
+        Small => "small",
+        /// Large-resolution image.
+        Large => "large",
     }
 }
 

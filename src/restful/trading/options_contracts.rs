@@ -2,42 +2,40 @@ use crate::OptionContractId;
 use crate::restful::{
     TradingClient, string_as_decimal, string_as_optional_decimal, string_as_optional_u64,
 };
+use crate::wire_enum::wire_enum;
 use jiff::civil::Date;
 use reqwest::Method;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
-/// Option contract type.
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
-#[non_exhaustive]
-pub enum OptionType {
-    /// Call option.
-    Call,
-    /// Put option.
-    Put,
+wire_enum! {
+    /// Option contract type.
+    pub enum OptionType {
+        /// Call option.
+        Call => "call",
+        /// Put option.
+        Put => "put",
+    }
 }
 
-/// Option exercise style.
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
-#[non_exhaustive]
-pub enum OptionStyle {
-    /// American-style (exercisable any time before expiry).
-    American,
-    /// European-style (exercisable only at expiry).
-    European,
+wire_enum! {
+    /// Option exercise style.
+    pub enum OptionStyle {
+        /// American-style (exercisable any time before expiry).
+        American => "american",
+        /// European-style (exercisable only at expiry).
+        European => "european",
+    }
 }
 
-/// Option contract status.
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-#[non_exhaustive]
-pub enum ContractStatus {
-    /// Contract is active and tradable.
-    Active,
-    /// Contract is inactive.
-    Inactive,
+wire_enum! {
+    /// Option contract status.
+    pub enum ContractStatus {
+        /// Contract is active and tradable.
+        Active => "active",
+        /// Contract is inactive.
+        Inactive => "inactive",
+    }
 }
 
 /// A deliverable underlying an option contract.

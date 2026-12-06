@@ -1,4 +1,5 @@
 use crate::restful::{SortDirection, TradingClient, string_as_optional_decimal};
+use crate::wire_enum::wire_enum;
 use crate::{ActivityId, OrderId};
 use jiff::{Timestamp, civil::Date};
 use reqwest::Method;
@@ -17,201 +18,86 @@ pub enum ActivityCategory {
     NonTrade,
 }
 
-/// Type of account activity.
-///
-/// Alpaca exposes a long and growing list of activity codes; the variants
-/// below are the ones with stable, well-known semantics. Anything else is
-/// preserved verbatim under [`ActivityType::Other`].
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum ActivityType {
-    /// Order fills (`FILL`).
-    Fill,
-    /// Transactions, cash (`TRANS`).
-    Trans,
-    /// Miscellaneous (`MISC`).
-    Misc,
-    /// ACATS in (`ACATC`).
-    AcatsIn,
-    /// ACATS out (`ACATS`).
-    AcatsOut,
-    /// Cash deposits (`CSD`).
-    CashDeposit,
-    /// Cash withdrawals (`CSW`).
-    CashWithdrawal,
-    /// Dividends (`DIV`).
-    Dividend,
-    /// Journal entries, cash (`JNLC`).
-    JournalCash,
-    /// Journal entries, stock (`JNLS`).
-    JournalStock,
-    /// Interest (`INT`).
-    Interest,
-    /// Fees (`FEE`).
-    Fee,
-    /// Option assignment (`OPASN`).
-    OptionAssignment,
-    /// Option corporate action (`OPCA`).
-    OptionCorporateAction,
-    /// Option exercise (`OPEXP`).
-    OptionExercise,
-    /// Option expiration (`OPXRC`).
-    OptionExpiration,
-    /// Splits (`SPLIT`).
-    Split,
-    /// Any activity code not modeled above; the raw string from the API.
-    Other(String),
-}
-
-impl ActivityType {
-    fn as_str(&self) -> &str {
-        match self {
-            Self::Fill => "FILL",
-            Self::Trans => "TRANS",
-            Self::Misc => "MISC",
-            Self::AcatsIn => "ACATC",
-            Self::AcatsOut => "ACATS",
-            Self::CashDeposit => "CSD",
-            Self::CashWithdrawal => "CSW",
-            Self::Dividend => "DIV",
-            Self::JournalCash => "JNLC",
-            Self::JournalStock => "JNLS",
-            Self::Interest => "INT",
-            Self::Fee => "FEE",
-            Self::OptionAssignment => "OPASN",
-            Self::OptionCorporateAction => "OPCA",
-            Self::OptionExercise => "OPEXP",
-            Self::OptionExpiration => "OPXRC",
-            Self::Split => "SPLIT",
-            Self::Other(raw) => raw,
-        }
+wire_enum! {
+    /// Type of account activity.
+    ///
+    /// Alpaca exposes a long and growing list of activity codes; the variants
+    /// below are the ones with stable, well-known semantics.
+    pub enum ActivityType {
+        /// Order fills.
+        Fill => "FILL",
+        /// Transactions, cash.
+        Trans => "TRANS",
+        /// Miscellaneous.
+        Misc => "MISC",
+        /// ACATS transfer of cash, in or out.
+        AcatsCash => "ACATC",
+        /// ACATS transfer of securities, in or out.
+        AcatsSecurities => "ACATS",
+        /// Cash deposits.
+        CashDeposit => "CSD",
+        /// Cash withdrawals.
+        CashWithdrawal => "CSW",
+        /// Dividends.
+        Dividend => "DIV",
+        /// Journal entries, cash.
+        JournalCash => "JNLC",
+        /// Journal entries, stock.
+        JournalStock => "JNLS",
+        /// Interest.
+        Interest => "INT",
+        /// Fees.
+        Fee => "FEE",
+        /// Option assignment.
+        OptionAssignment => "OPASN",
+        /// Option corporate action.
+        OptionCorporateAction => "OPCA",
+        /// Option exercise.
+        OptionExercise => "OPEXC",
+        /// Option expiration.
+        OptionExpiration => "OPEXP",
+        /// Splits.
+        Split => "SPLIT",
     }
 }
 
-impl std::fmt::Display for ActivityType {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(self.as_str())
+wire_enum! {
+    decode_only:
+    /// Fill type of a trade activity.
+    pub enum FillType {
+        /// A complete fill.
+        Fill => "fill",
+        /// A partial fill.
+        PartialFill => "partial_fill",
     }
 }
 
-impl Serialize for ActivityType {
-    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_str(self.as_str())
+wire_enum! {
+    decode_only:
+    /// Status of a non-trade activity.
+    pub enum ActivityStatus {
+        /// The activity executed.
+        Executed => "executed",
+        /// The activity is a correction.
+        Correct => "correct",
+        /// The activity was canceled.
+        Canceled => "canceled",
     }
 }
 
-impl<'de> Deserialize<'de> for ActivityType {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let raw = String::deserialize(deserializer)?;
-        Ok(match raw.as_str() {
-            "FILL" => Self::Fill,
-            "TRANS" => Self::Trans,
-            "MISC" => Self::Misc,
-            "ACATC" => Self::AcatsIn,
-            "ACATS" => Self::AcatsOut,
-            "CSD" => Self::CashDeposit,
-            "CSW" => Self::CashWithdrawal,
-            "DIV" => Self::Dividend,
-            "JNLC" => Self::JournalCash,
-            "JNLS" => Self::JournalStock,
-            "INT" => Self::Interest,
-            "FEE" => Self::Fee,
-            "OPASN" => Self::OptionAssignment,
-            "OPCA" => Self::OptionCorporateAction,
-            "OPEXP" => Self::OptionExercise,
-            "OPXRC" => Self::OptionExpiration,
-            "SPLIT" => Self::Split,
-            _ => Self::Other(raw),
-        })
-    }
-}
-
-/// Fill type of a trade activity.
-///
-/// Anything Alpaca returns that isn't modeled below is preserved verbatim
-/// under [`FillType::Other`] so a new wire value never fails the whole
-/// `Activity` deserialization.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum FillType {
-    /// A complete fill (`fill`).
-    Fill,
-    /// A partial fill (`partial_fill`).
-    PartialFill,
-    /// Any fill type not modeled above; the raw string from the API.
-    Other(String),
-}
-
-impl<'de> Deserialize<'de> for FillType {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let raw = String::deserialize(deserializer)?;
-        Ok(match raw.as_str() {
-            "fill" => Self::Fill,
-            "partial_fill" => Self::PartialFill,
-            _ => Self::Other(raw),
-        })
-    }
-}
-
-/// Status of a non-trade activity.
-///
-/// Anything Alpaca returns that isn't modeled below is preserved verbatim
-/// under [`ActivityStatus::Other`] so a new wire value never fails the whole
-/// `Activity` deserialization.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum ActivityStatus {
-    /// The activity executed (`executed`).
-    Executed,
-    /// The activity is a correction (`correct`).
-    Correct,
-    /// The activity was canceled (`canceled`).
-    Canceled,
-    /// Any status not modeled above; the raw string from the API.
-    Other(String),
-}
-
-impl<'de> Deserialize<'de> for ActivityStatus {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let raw = String::deserialize(deserializer)?;
-        Ok(match raw.as_str() {
-            "executed" => Self::Executed,
-            "correct" => Self::Correct,
-            "canceled" => Self::Canceled,
-            _ => Self::Other(raw),
-        })
-    }
-}
-
-/// Side of a trade activity.
-///
-/// Distinct from [`crate::orders::Side`]: order sides are only buy or sell,
-/// but trade activities also report short sales (`sell_short`). Anything
-/// Alpaca returns that isn't modeled below is preserved verbatim under
-/// [`ActivitySide::Other`] so a new wire value never fails the whole
-/// `Activity` deserialization.
-#[derive(Clone, Debug, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum ActivitySide {
-    /// A buy (`buy`).
-    Buy,
-    /// A sell (`sell`).
-    Sell,
-    /// A short sale (`sell_short`).
-    SellShort,
-    /// Any side not modeled above; the raw string from the API.
-    Other(String),
-}
-
-impl<'de> Deserialize<'de> for ActivitySide {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let raw = String::deserialize(deserializer)?;
-        Ok(match raw.as_str() {
-            "buy" => Self::Buy,
-            "sell" => Self::Sell,
-            "sell_short" => Self::SellShort,
-            _ => Self::Other(raw),
-        })
+wire_enum! {
+    decode_only:
+    /// Side of a trade activity.
+    ///
+    /// Distinct from [`crate::orders::Side`]: order sides are only buy or sell,
+    /// but trade activities also report short sales.
+    pub enum ActivitySide {
+        /// A buy.
+        Buy => "buy",
+        /// A sell.
+        Sell => "sell",
+        /// A short sale.
+        SellShort => "sell_short",
     }
 }
 
@@ -435,8 +321,8 @@ mod tests {
             (ActivityType::Fill, "\"FILL\""),
             (ActivityType::Trans, "\"TRANS\""),
             (ActivityType::Misc, "\"MISC\""),
-            (ActivityType::AcatsIn, "\"ACATC\""),
-            (ActivityType::AcatsOut, "\"ACATS\""),
+            (ActivityType::AcatsCash, "\"ACATC\""),
+            (ActivityType::AcatsSecurities, "\"ACATS\""),
             (ActivityType::CashDeposit, "\"CSD\""),
             (ActivityType::CashWithdrawal, "\"CSW\""),
             (ActivityType::Dividend, "\"DIV\""),
@@ -446,8 +332,8 @@ mod tests {
             (ActivityType::Fee, "\"FEE\""),
             (ActivityType::OptionAssignment, "\"OPASN\""),
             (ActivityType::OptionCorporateAction, "\"OPCA\""),
-            (ActivityType::OptionExercise, "\"OPEXP\""),
-            (ActivityType::OptionExpiration, "\"OPXRC\""),
+            (ActivityType::OptionExercise, "\"OPEXC\""),
+            (ActivityType::OptionExpiration, "\"OPEXP\""),
             (ActivityType::Split, "\"SPLIT\""),
         ];
         for (variant, expected) in cases {
@@ -460,7 +346,10 @@ mod tests {
     #[test]
     fn unknown_activity_type_falls_back_to_other() {
         let parsed: ActivityType = serde_json::from_str("\"NEWCODE\"").unwrap();
-        assert_eq!(parsed, ActivityType::Other("NEWCODE".to_string()));
+        assert_eq!(
+            parsed,
+            ActivityType::Other(crate::Unrecognized::new("NEWCODE"))
+        );
         assert_eq!(serde_json::to_string(&parsed).unwrap(), "\"NEWCODE\"");
     }
 
@@ -558,7 +447,10 @@ mod tests {
     #[test]
     fn unknown_activity_side_falls_back_to_other() {
         let parsed: ActivitySide = serde_json::from_str("\"buy_to_cover\"").unwrap();
-        assert_eq!(parsed, ActivitySide::Other("buy_to_cover".to_string()));
+        assert_eq!(
+            parsed,
+            ActivitySide::Other(crate::Unrecognized::new("buy_to_cover"))
+        );
     }
 
     #[test]
@@ -591,11 +483,15 @@ mod tests {
         let activity: Activity = serde_json::from_str(json).unwrap();
         assert_eq!(
             activity.transaction_type,
-            Some(FillType::Other("some_new_fill_kind".to_string()))
+            Some(FillType::Other(crate::Unrecognized::new(
+                "some_new_fill_kind"
+            )))
         );
         assert_eq!(
             activity.status,
-            Some(ActivityStatus::Other("some_new_status".to_string()))
+            Some(ActivityStatus::Other(crate::Unrecognized::new(
+                "some_new_status"
+            )))
         );
     }
 

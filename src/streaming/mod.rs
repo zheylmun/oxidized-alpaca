@@ -7,11 +7,11 @@ pub mod messages;
 pub use messages::{
     CryptoStreamMessage, CryptoSubscriptionList, NewsStreamMessage, NewsSubscriptionList,
     OptionStreamMessage, OptionSubscriptionList, StockStreamMessage, StockSubscriptionList,
-    TradeUpdate, TradingUpdatesMessage,
+    TradeUpdate,
 };
 
 mod wire;
-pub use wire::{ControlMessage, StreamError, StreamErrorCode};
+pub use wire::{ControlMessage, StreamError, StreamErrorCode, UnrecognizedCode};
 
 mod client;
 pub use client::{StreamProtocol, StreamingClient};

@@ -34,10 +34,7 @@ async fn trading_endpoints_live_smoke() {
     let client = TradingClient::new(AccountType::Paper).unwrap();
 
     let account = client.get_account().await.unwrap();
-    assert_eq!(
-        account.currency,
-        oxidized_alpaca::restful::trading::accounts::Currency::USD
-    );
+    assert_eq!(account.currency, "USD");
 
     let config = client.get_account_config().await.unwrap();
     let mut update = client.update_account_config();

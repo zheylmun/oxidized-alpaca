@@ -10,7 +10,7 @@ repository = "https://github.com/zheylmun/oxidized-alpaca"
 [features]
 default = ["restful", "streaming", "tracing"]
 restful = ["dep:reqwest"]
-streaming = ["dep:socketeer"]
+streaming = ["dep:socketeer", "serde_json/raw_value"]
 tracing = ["dep:tracing"]
 
 [dependencies]
@@ -20,8 +20,7 @@ futures = "0.3"
 reqwest = { version = "0.13", features = ["json", "query"], optional = true }
 rust_decimal = { version = "1", features = ["serde-with-str"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-serde_repr = "0.1"
+serde_json = "1.0.154"
 thiserror = "2"
 tokio = { version = "1", default-features = false, features = ["macros"] }
 tracing = { version = "0.1", optional = true }

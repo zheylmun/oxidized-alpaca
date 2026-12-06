@@ -450,7 +450,7 @@ impl ListOrdersRequest<'_> {
         } else {
             let joined = asset_classes
                 .iter()
-                .map(|c| c.as_wire())
+                .map(AssetClass::as_str)
                 .collect::<Vec<_>>()
                 .join(",");
             Some(joined)

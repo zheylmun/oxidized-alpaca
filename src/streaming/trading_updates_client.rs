@@ -68,15 +68,14 @@ impl TradingUpdatesClient {
             })
             .await?;
         match Self::recv(&mut websocket).await? {
-            TradingUpdatesMessage::Authorization(auth) => match auth.status {
-                AuthorizationStatus::Authorized => {
+            TradingUpdatesMessage::Authorization(auth) => {
+                if auth.status == AuthorizationStatus::Authorized {
                     info!("Authenticated with Alpaca trade-updates stream");
-                }
-                AuthorizationStatus::Unauthorized => {
-                    error!("Trade-updates stream rejected credentials");
+                } else {
+                    error!("Trade-updates stream rejected credentials: {}", auth.status);
                     return Err(Error::StreamingAuth);
                 }
-            },
+            }
             other => {
                 return Err(Error::UnexpectedConnectionMessage(format!("{other:?}")));
             }
@@ -90,7 +89,7 @@ impl TradingUpdatesClient {
             })
             .await?;
         match Self::recv(&mut websocket).await? {
-            TradingUpdatesMessage::Listening(_) => {
+            TradingUpdatesMessage::Listening => {
                 info!("Subscribed to trade_updates");
             }
             other => {
@@ -104,8 +103,9 @@ impl TradingUpdatesClient {
         })
     }
 
-    /// Receive the next trade-update event. Drops handshake-level envelopes
-    /// the server may resend.
+    /// Receive the next trade-update event. Skips handshake envelopes the
+    /// server may resend, and envelopes from streams this crate does not
+    /// know.
     pub async fn next_trade_update(&mut self) -> Result<TradeUpdate, Error> {
         loop {
             if let Some(update) = self.queue.pop_front() {
@@ -113,9 +113,9 @@ impl TradingUpdatesClient {
             }
             match Self::recv(&mut self.websocket).await? {
                 TradingUpdatesMessage::TradeUpdate(update) => self.queue.push_back(update),
-                TradingUpdatesMessage::Authorization(_) | TradingUpdatesMessage::Listening(_) => {
-                    // re-emitted handshake envelopes; ignore.
-                }
+                TradingUpdatesMessage::Authorization(_)
+                | TradingUpdatesMessage::Listening
+                | TradingUpdatesMessage::Other { .. } => {}
             }
         }
     }
