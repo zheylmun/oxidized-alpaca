@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.12](https://github.com/zheylmun/oxidized-alpaca/compare/v0.0.11...v0.0.12) - 2026-12-05
+
+### Fixed
+
+- [**breaking**] decode enum values Alpaca added since the last release
+- paper accounts stream market data from the production host
+
+### Other
+
+- [**breaking**] replace chrono with jiff
+- *(deps)* update socketeer to 0.6 and refresh dependencies
+
 ## [0.0.11](https://github.com/zheylmun/oxidized-alpaca/compare/v0.0.10...v0.0.11) - 2026-07-19
 
 ### Added
