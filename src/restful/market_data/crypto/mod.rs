@@ -96,14 +96,9 @@ pub struct CryptoTrade {
     /// The trade size.
     #[serde(rename = "s")]
     pub size: f64,
-    /// The trade ID. Some feeds encode this as a JSON string rather than a
-    /// number; both forms deserialize here.
-    #[serde(
-        rename = "i",
-        default,
-        deserialize_with = "crate::serde_helpers::string_or_int_as_optional_i64"
-    )]
-    pub trade_id: Option<i64>,
+    /// The trade ID.
+    #[serde(rename = "i")]
+    pub trade_id: i64,
     /// The side that initiated the trade.
     #[serde(rename = "tks")]
     pub taker_side: CryptoTakerSide,
@@ -237,28 +232,28 @@ mod tests {
         let trade: CryptoTrade = serde_json::from_str(json).unwrap();
         assert_eq!(trade.price, 103_250.5);
         assert_eq!(trade.size, 0.014);
-        assert_eq!(trade.trade_id, Some(12345));
+        assert_eq!(trade.trade_id, 12345);
         assert_eq!(trade.taker_side, CryptoTakerSide::Buyer);
     }
 
-    /// Some crypto venues emit the `i` trade id as a JSON string rather
-    /// than a number; both encodings must land on the same `i64`.
+    /// The spec types `i` as an int64, so a quoted id is rejected.
     #[test]
-    fn deserializes_trade_id_from_string_or_number() {
-        let as_int = r#"{"t":"2026-05-07T13:30:00Z","p":1.0,"s":1.0,"i":98765,"tks":"B"}"#;
-        let as_str = r#"{"t":"2026-05-07T13:30:00Z","p":1.0,"s":1.0,"i":"98765","tks":"B"}"#;
-        let from_int: CryptoTrade = serde_json::from_str(as_int).unwrap();
-        let from_str: CryptoTrade = serde_json::from_str(as_str).unwrap();
-        assert_eq!(from_int.trade_id, Some(98765));
-        assert_eq!(from_str.trade_id, Some(98765));
+    fn rejects_trade_id_sent_as_string() {
+        let json = r#"{"t":"2026-05-07T13:30:00Z","p":1.0,"s":1.0,"i":"98765","tks":"B"}"#;
+        assert!(serde_json::from_str::<CryptoTrade>(json).is_err());
     }
 
     #[test]
-    fn deserializes_trade_without_trade_id() {
-        let json = r#"{"t":"2026-05-07T13:30:00Z","p":1.0,"s":1.0,"tks":"-"}"#;
+    fn deserializes_trade_with_unknown_taker_side() {
+        let json = r#"{"t":"2026-05-07T13:30:00Z","p":1.0,"s":1.0,"i":1,"tks":"-"}"#;
         let trade: CryptoTrade = serde_json::from_str(json).unwrap();
-        assert!(trade.trade_id.is_none());
         assert_eq!(trade.taker_side, CryptoTakerSide::Unknown);
+    }
+
+    #[test]
+    fn rejects_trade_without_trade_id() {
+        let json = r#"{"t":"2026-05-07T13:30:00Z","p":1.0,"s":1.0,"tks":"B"}"#;
+        assert!(serde_json::from_str::<CryptoTrade>(json).is_err());
     }
 
     #[test]

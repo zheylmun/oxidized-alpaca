@@ -230,7 +230,7 @@ mod tests {
         use wiremock::{Mock, MockServer, Respond, ResponseTemplate};
 
         fn trade(price: f64) -> String {
-            format!(r#"{{"t":"2026-05-07T13:30:00Z","p":{price},"s":1.0,"tks":"B"}}"#)
+            format!(r#"{{"t":"2026-05-07T13:30:00Z","p":{price},"s":1.0,"i":1,"tks":"B"}}"#)
         }
 
         struct Pages;
