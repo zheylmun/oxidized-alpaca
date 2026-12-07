@@ -46,7 +46,7 @@ mod tests {
         let snapshot = &parsed.snapshots["BTC/USD"];
         assert_eq!(
             snapshot.latest_trade.as_ref().unwrap().taker_side,
-            Some(crate::CryptoTakerSide::Seller)
+            crate::CryptoTakerSide::Seller
         );
         assert_eq!(snapshot.latest_quote.as_ref().unwrap().ask_size, 0.4);
         assert_eq!(snapshot.minute_bar.as_ref().unwrap().trade_count, 420);

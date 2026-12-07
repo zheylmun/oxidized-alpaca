@@ -13,6 +13,8 @@ wire_enum! {
         Buyer => "B",
         /// Seller was the taker.
         Seller => "S",
+        /// The taker side is unknown.
+        Unknown => "-",
     }
 }
 
@@ -25,6 +27,7 @@ mod tests {
         for (side, encoded) in [
             (CryptoTakerSide::Buyer, "\"B\""),
             (CryptoTakerSide::Seller, "\"S\""),
+            (CryptoTakerSide::Unknown, "\"-\""),
         ] {
             assert_eq!(serde_json::to_string(&side).unwrap(), encoded);
             assert_eq!(
