@@ -21,43 +21,141 @@ pub enum ActivityCategory {
 wire_enum! {
     /// Type of account activity.
     ///
-    /// Alpaca exposes a long and growing list of activity codes; the variants
-    /// below are the ones with stable, well-known semantics.
+    /// [`ActivityType::Trans`], [`ActivityType::Misc`], [`ActivityType::Swp`] and
+    /// [`ActivityType::Trd`] are filter values Alpaca never returns.
     pub enum ActivityType {
-        /// Order fills.
+        /// Order fills, partial and full. Every trade activity has this type.
         Fill => "FILL",
-        /// Transactions, cash.
+        /// Cash transactions: [`ActivityType::CashDeposit`], [`ActivityType::CashReceipt`]
+        /// and [`ActivityType::CashWithdrawal`].
+        ///
+        /// A filter value only; Alpaca does not return it as an activity type.
         Trans => "TRANS",
-        /// Miscellaneous.
+        /// A fixed group of less common activity types, such as
+        /// [`ActivityType::AcatsCash`], [`ActivityType::Interest`] and
+        /// [`ActivityType::JournalCash`].
+        ///
+        /// It does not include [`ActivityType::Fee`], [`ActivityType::CryptoFee`],
+        /// [`ActivityType::Dividend`], [`ActivityType::Split`], [`ActivityType::Spinoff`],
+        /// [`ActivityType::OptionCorporateAction`], [`ActivityType::VoluntaryOffering`],
+        /// [`ActivityType::Withholding`], [`ActivityType::OnChainTransaction`] and a few
+        /// others; filter by those directly.
+        ///
+        /// A filter value only; Alpaca does not return it as an activity type.
         Misc => "MISC",
+        /// Accepted as a filter value; Alpaca omits these activities from results.
+        Swp => "SWP",
+        /// Accepted as a filter value; the spec does not describe it.
+        Trd => "TRD",
         /// ACATS transfer of cash, in or out.
         AcatsCash => "ACATC",
         /// ACATS transfer of securities, in or out.
         AcatsSecurities => "ACATS",
-        /// Cash deposits.
+        /// Allocation.
+        Allocation => "ALLOC",
+        /// Crypto fee.
+        CryptoFee => "CFEE",
+        /// Capital gains distribution.
+        CapitalGainsDistribution => "CGD",
+        /// Cash in lieu of stock.
+        CashInLieu => "CIL",
+        /// Cash deposit (+), including returned withdrawals.
         CashDeposit => "CSD",
-        /// Cash withdrawals.
+        /// Cash receipt (-).
+        CashReceipt => "CSR",
+        /// Cash withdrawal (-), including returned deposits.
         CashWithdrawal => "CSW",
         /// Dividends.
         Dividend => "DIV",
-        /// Journal entries, cash.
-        JournalCash => "JNLC",
-        /// Journal entries, stock.
-        JournalStock => "JNLS",
-        /// Interest.
-        Interest => "INT",
-        /// Fees.
+        /// Dividend, long-term capital gains.
+        DividendCapitalGainsLongTerm => "DIVCGL",
+        /// Dividend, short-term capital gains.
+        DividendCapitalGainsShortTerm => "DIVCGS",
+        /// Dividend fee.
+        DividendFee => "DIVFEE",
+        /// Dividend adjusted for foreign tax withheld.
+        DividendForeignTaxWithheld => "DIVFT",
+        /// Dividend adjusted for NRA withholding.
+        DividendNraWithheld => "DIVNRA",
+        /// Dividend return of capital.
+        DividendReturnOfCapital => "DIVROC",
+        /// Dividend adjusted for TEFRA withholding.
+        DividendTefraWithheld => "DIVTW",
+        /// Tax-exempt dividend.
+        DividendTaxExempt => "DIVTXEX",
+        /// Dividend withholding.
+        DividendWithholding => "DIVWH",
+        /// DVP flip.
+        DvpFlip => "DVF",
+        /// Event contract expiration.
+        EventContractExpiration => "ECEXP",
+        /// External trade.
+        ExternalTrade => "EXTRD",
+        /// Fee denominated in USD; [`Activity::activity_sub_type`] names the
+        /// specific fee.
         Fee => "FEE",
+        /// Fixed income maturity.
+        FixedIncomeMaturity => "FIMAT",
+        /// FX conversion.
+        FxConversion => "FXCNV",
+        /// FX trade.
+        FxTrade => "FXTRD",
+        /// Interest, credit or margin.
+        Interest => "INT",
+        /// Interest adjusted for NRA withholding.
+        InterestNraWithheld => "INTNRA",
+        /// Interest adjusted for TEFRA withholding.
+        InterestTefraWithheld => "INTTW",
+        /// Inventory profit and loss.
+        InventoryProfitAndLoss => "INVPNL",
+        /// Journal entry.
+        Journal => "JNL",
+        /// Journal entry, cash.
+        JournalCash => "JNLC",
+        /// Journal entry, stock.
+        JournalStock => "JNLS",
+        /// Merger or acquisition.
+        MergerAcquisition => "MA",
+        /// Memopost.
+        Memopost => "MEM",
+        /// Name change.
+        NameChange => "NC",
         /// Option assignment.
         OptionAssignment => "OPASN",
         /// Option corporate action.
         OptionCorporateAction => "OPCA",
+        /// Option cash deliverable for a non-standard contract.
+        OptionCashDeliverable => "OPCSH",
         /// Option exercise.
         OptionExercise => "OPEXC",
         /// Option expiration.
         OptionExpiration => "OPEXP",
-        /// Splits.
+        /// Option trade.
+        OptionTrade => "OPTRD",
+        /// Pass-through charge.
+        PassThruCharge => "PTC",
+        /// Pass-through rebate.
+        PassThruRebate => "PTR",
+        /// Reorganization.
+        Reorganization => "REO",
+        /// Worthless removal corporate action.
+        WorthlessRemoval => "REORG",
+        /// Symbol change.
+        SymbolChange => "SC",
+        /// Stock spin-off.
+        Spinoff => "SPIN",
+        /// Stock split.
         Split => "SPLIT",
+        /// Subscription.
+        Subscription => "SUB",
+        /// Voluntary offering: a tender, warrant, rights or exchange offer.
+        VoluntaryOffering => "VOF",
+        /// Withholding.
+        Withholding => "WH",
+        /// Free of payment transfer.
+        FreeOfPaymentTransfer => "FOPT",
+        /// On-chain transaction: a blockchain deposit or withdrawal.
+        OnChainTransaction => "OCT",
     }
 }
 
@@ -321,20 +419,62 @@ mod tests {
             (ActivityType::Fill, "\"FILL\""),
             (ActivityType::Trans, "\"TRANS\""),
             (ActivityType::Misc, "\"MISC\""),
+            (ActivityType::Swp, "\"SWP\""),
+            (ActivityType::Trd, "\"TRD\""),
             (ActivityType::AcatsCash, "\"ACATC\""),
             (ActivityType::AcatsSecurities, "\"ACATS\""),
+            (ActivityType::Allocation, "\"ALLOC\""),
+            (ActivityType::CryptoFee, "\"CFEE\""),
+            (ActivityType::CapitalGainsDistribution, "\"CGD\""),
+            (ActivityType::CashInLieu, "\"CIL\""),
             (ActivityType::CashDeposit, "\"CSD\""),
+            (ActivityType::CashReceipt, "\"CSR\""),
             (ActivityType::CashWithdrawal, "\"CSW\""),
             (ActivityType::Dividend, "\"DIV\""),
+            (ActivityType::DividendCapitalGainsLongTerm, "\"DIVCGL\""),
+            (ActivityType::DividendCapitalGainsShortTerm, "\"DIVCGS\""),
+            (ActivityType::DividendFee, "\"DIVFEE\""),
+            (ActivityType::DividendForeignTaxWithheld, "\"DIVFT\""),
+            (ActivityType::DividendNraWithheld, "\"DIVNRA\""),
+            (ActivityType::DividendReturnOfCapital, "\"DIVROC\""),
+            (ActivityType::DividendTefraWithheld, "\"DIVTW\""),
+            (ActivityType::DividendTaxExempt, "\"DIVTXEX\""),
+            (ActivityType::DividendWithholding, "\"DIVWH\""),
+            (ActivityType::DvpFlip, "\"DVF\""),
+            (ActivityType::EventContractExpiration, "\"ECEXP\""),
+            (ActivityType::ExternalTrade, "\"EXTRD\""),
+            (ActivityType::Fee, "\"FEE\""),
+            (ActivityType::FixedIncomeMaturity, "\"FIMAT\""),
+            (ActivityType::FxConversion, "\"FXCNV\""),
+            (ActivityType::FxTrade, "\"FXTRD\""),
+            (ActivityType::Interest, "\"INT\""),
+            (ActivityType::InterestNraWithheld, "\"INTNRA\""),
+            (ActivityType::InterestTefraWithheld, "\"INTTW\""),
+            (ActivityType::InventoryProfitAndLoss, "\"INVPNL\""),
+            (ActivityType::Journal, "\"JNL\""),
             (ActivityType::JournalCash, "\"JNLC\""),
             (ActivityType::JournalStock, "\"JNLS\""),
-            (ActivityType::Interest, "\"INT\""),
-            (ActivityType::Fee, "\"FEE\""),
+            (ActivityType::MergerAcquisition, "\"MA\""),
+            (ActivityType::Memopost, "\"MEM\""),
+            (ActivityType::NameChange, "\"NC\""),
             (ActivityType::OptionAssignment, "\"OPASN\""),
             (ActivityType::OptionCorporateAction, "\"OPCA\""),
+            (ActivityType::OptionCashDeliverable, "\"OPCSH\""),
             (ActivityType::OptionExercise, "\"OPEXC\""),
             (ActivityType::OptionExpiration, "\"OPEXP\""),
+            (ActivityType::OptionTrade, "\"OPTRD\""),
+            (ActivityType::PassThruCharge, "\"PTC\""),
+            (ActivityType::PassThruRebate, "\"PTR\""),
+            (ActivityType::Reorganization, "\"REO\""),
+            (ActivityType::WorthlessRemoval, "\"REORG\""),
+            (ActivityType::SymbolChange, "\"SC\""),
+            (ActivityType::Spinoff, "\"SPIN\""),
             (ActivityType::Split, "\"SPLIT\""),
+            (ActivityType::Subscription, "\"SUB\""),
+            (ActivityType::VoluntaryOffering, "\"VOF\""),
+            (ActivityType::Withholding, "\"WH\""),
+            (ActivityType::FreeOfPaymentTransfer, "\"FOPT\""),
+            (ActivityType::OnChainTransaction, "\"OCT\""),
         ];
         for (variant, expected) in cases {
             assert_eq!(serde_json::to_string(&variant).unwrap(), expected);
