@@ -230,7 +230,7 @@ mod tests {
         use wiremock::{Mock, MockServer, Respond, ResponseTemplate};
 
         fn trade(price: f64) -> String {
-            format!(r#"{{"t":"2026-05-07T13:30:00Z","p":{price},"s":1.0}}"#)
+            format!(r#"{{"t":"2026-05-07T13:30:00Z","p":{price},"s":1.0,"i":1,"tks":"B"}}"#)
         }
 
         struct Pages;
@@ -300,7 +300,7 @@ mod tests {
         assert_eq!(parsed.trades["BTC/USD"][0].price, 103_250.5);
         assert_eq!(
             parsed.trades["BTC/USD"][0].taker_side,
-            Some(crate::CryptoTakerSide::Buyer)
+            crate::CryptoTakerSide::Buyer
         );
         assert!(parsed.next_page_token.is_some());
     }

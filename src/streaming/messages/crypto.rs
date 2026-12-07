@@ -177,6 +177,10 @@ pub struct CryptoTradeEvent {
     #[serde(rename = "s")]
     pub size: f64,
     /// Side that initiated the trade.
+    ///
+    /// `None` when the frame's `tks` was missing or null;
+    /// [`CryptoTakerSide::Unknown`] when Alpaca sent one marking the side as
+    /// unknown.
     #[serde(rename = "tks")]
     pub taker_side: Option<CryptoTakerSide>,
     /// Trade timestamp.
